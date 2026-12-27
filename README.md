@@ -37,8 +37,9 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 ├── src/
 │   ├── config/             # Konfigurasi env & koneksi Sequelize PostgreSQL (Supabase)
 │   ├── controllers/        # Logika handler setiap endpoint REST API
+│   ├── database/           # Script sinkronisasi skema (sync.js) & seeder demo (seed.js)
 │   ├── middlewares/        # Auth Bearer JWT, Role RBAC, Validasi, Error Handler
-│   ├── models/             # Definisi Model Sequelize & Relasi (1:1, 1:N, M:N)
+│   ├── models/             # 13 Model Sequelize & relasi terpusat (1:1, 1:N, M:N)
 │   ├── routes/             # Pemetaan route Express modular
 │   ├── services/           # Business logic (Skill Matching, Storage, ApplyBot AI)
 │   ├── utils/              # Helper & Custom AppError
@@ -78,14 +79,28 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
    cp .env.example .env
    ```
    Sesuaikan `DATABASE_URL` dengan PostgreSQL Connection String dari proyek **Supabase** kamu (gunakan *Session/Transaction Pooler* dengan `DB_SSL=true`).
-3. **Jalankan server development:**
+3. **Sinkronisasi skema & isi data demo (Supabase PostgreSQL):**
+   ```bash
+   npm run db:sync
+   npm run db:seed
+   ```
+   *(Akun demo hasil seeder: `student@applytrack.test`, `student2@applytrack.test`, `recruiter@applytrack.test`, `recruiter2@applytrack.test` — kata sandi: `password123`.)*
+4. **Jalankan server development:**
    ```bash
    npm run dev
    ```
-4. **Uji endpoint kesehatan server:**
+5. **Uji endpoint kesehatan server:**
    ```bash
    curl http://localhost:5000/api/health
    ```
+
+---
+
+## Skema Database & Relasi Sequelize (13 Tabel PostgreSQL)
+
+- **One-to-One (1:1):** `users` ↔ `companies` (`recruiter_id`), `applications` ↔ `interviews`, `applications` ↔ `application_reviews`
+- **One-to-Many (1:N):** `users` → `refresh_tokens`, `documents`, `applications`, `application_reviews`, `application_status_histories`, `chat_messages`; `companies` → `vacancies`; `vacancies` → `applications`; `documents` → `applications` (CV & Portofolio); `applications` → `application_status_histories`
+- **Many-to-Many (M:N):** `users` ↔ `skills` (via `student_skills` + `proficiency_level`), `vacancies` ↔ `skills` (via `vacancy_skills`)
 
 ---
 
@@ -103,8 +118,8 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | Fase | Target Commit | Ringkasan Pekerjaan | Status |
 | :--- | :--- | :--- | :--- |
 | **Fase 1** | Commit 1–3 | Inisialisasi Node.js/Express, struktur Modular MVC, `.gitignore`, `.env.example`, koneksi Sequelize PostgreSQL/Supabase, endpoint `/api/health`, dan `README.md` awal | **Selesai** |
-| **Fase 2** | Commit 4–7 | Definisi Model Sequelize (11 tabel SRS + `refresh_tokens` + `chat_messages`), relasi 1:1 / 1:N / M:N, sinkronisasi DB & seeder demo | Berikutnya |
-| **Fase 3** | Commit 8–11 | Modul Auth (`bcrypt`, JWT Access + Refresh Token rotation & revocation) + Middleware `authenticate` & `authorize` (RBAC) | Terjadwal |
+| **Fase 2** | Commit 4–7 | Definisi Model Sequelize (11 tabel SRS + `refresh_tokens` + `chat_messages`), relasi 1:1 / 1:N / M:N, sinkronisasi DB & seeder demo | **Selesai** |
+| **Fase 3** | Commit 8–11 | Modul Auth (`bcrypt`, JWT Access + Refresh Token rotation & revocation) + Middleware `authenticate` & `authorize` (RBAC) | Berikutnya |
 | **Fase 4** | Commit 12–21 | Implementasi lengkap 5 fitur CRUDS + Profile, Company, dan Dashboard | Terjadwal |
 | **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | Terjadwal |
 | **Fase 6** | Commit 26–28+ | Konfigurasi Vercel (`vercel.json`), pengujian online Swagger UI & Chatbot UI, finalisasi `README.md` | Terjadwal |
@@ -113,3 +128,9 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 - **Commit 1:** Inisialisasi `package.json`, dependensi inti, struktur folder Modular MVC, `.gitignore` (mengabaikan `_ref_old_backend/` dan `.env`), serta `.env.example`.
 - **Commit 2:** Pembuatan `src/config/env.js`, `src/config/database.js` (Sequelize + `pg` siap Supabase SSL & Vercel), `src/routes/health.routes.js`, `src/app.js`, dan `src/server.js`.
 - **Commit 3:** Penyusunan dokumentasi awal `README.md` lengkap dengan panduan setup dan tabel progres berkala.
+
+### Detail Log Fase 2
+- **Commit 4:** Definisi model inti `User`, `Company`, `Skill`, `StudentSkill`, dan `RefreshToken`.
+- **Commit 5:** Definisi model `Vacancy`, `VacancySkill`, dan `Document`.
+- **Commit 6:** Definisi model transaksi `Application`, `Interview`, `ApplicationReview`, `ApplicationStatusHistory`, `ChatMessage`, serta pemetaan lengkap relasi 1:1, 1:N, dan M:N di `src/models/index.js`.
+- **Commit 7:** Penambahan `bcryptjs`, script `db:sync` dan `db:seed` (15 skill, 2 Student, 2 Recruiter + Company, 5 Vacancy), serta pembaruan `README.md`.
