@@ -4,6 +4,8 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const env = require('./config/env');
 const healthRoutes = require('./routes/health.routes');
+const authRoutes = require('./routes/auth.routes');
+const AppError = require('./utils/AppError');
 
 const app = express();
 
@@ -37,12 +39,29 @@ app.get('/', (req, res) => {
 
 // API Routes
 app.use('/api/health', healthRoutes);
+app.use('/api', authRoutes);
 
 // Temporary 404 handler (will be unified with centralized error handling in Phase 5)
 app.use((req, res) => {
   return res.status(404).json({
     success: false,
     message: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan.`,
+  });
+});
+
+// Basic operational error handler (expanded to full centralized handler in Phase 5)
+app.use((err, req, res, next) => {
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({
+      success: false,
+      message: err.message,
+      ...(err.errors ? { errors: err.errors } : {}),
+    });
+  }
+
+  return res.status(err.statusCode || 500).json({
+    success: false,
+    message: env.isProduction ? 'Terjadi kesalahan internal pada server.' : err.message,
   });
 });
 

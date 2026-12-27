@@ -110,6 +110,10 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | Publik | Ringkasan informasi ApplyTrack REST API |
 | `GET` | `/api/health` | Publik | Cek status server, uptime, dan konektivitas PostgreSQL (Sequelize) |
+| `POST` | `/api/register` | Publik | Registrasi akun `STUDENT` (`bcryptjs`, menolak injeksi `role`) |
+| `POST` | `/api/login` | Publik | Login `STUDENT`/`RECRUITER` → `access_token` (30m) + `refresh_token` (7h) |
+| `POST` | `/api/refresh` | `refresh_token` | Rotasi *refresh token* single-use (+ deteksi reuse) & terbitkan token baru |
+| `POST` | `/api/logout` | `Bearer access_token` | Cabut (*revoke*) *refresh token* di PostgreSQL |
 
 ---
 
@@ -119,8 +123,8 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | :--- | :--- | :--- | :--- |
 | **Fase 1** | Commit 1–3 | Inisialisasi Node.js/Express, struktur Modular MVC, `.gitignore`, `.env.example`, koneksi Sequelize PostgreSQL/Supabase, endpoint `/api/health`, dan `README.md` awal | **Selesai** |
 | **Fase 2** | Commit 4–7 | Definisi Model Sequelize (11 tabel SRS + `refresh_tokens` + `chat_messages`), relasi 1:1 / 1:N / M:N, sinkronisasi DB & seeder demo | **Selesai** |
-| **Fase 3** | Commit 8–11 | Modul Auth (`bcrypt`, JWT Access + Refresh Token rotation & revocation) + Middleware `authenticate` & `authorize` (RBAC) | Berikutnya |
-| **Fase 4** | Commit 12–21 | Implementasi lengkap 5 fitur CRUDS + Profile, Company, dan Dashboard | Terjadwal |
+| **Fase 3** | Commit 8–11 | Modul Auth (`bcrypt`, JWT Access + Refresh Token rotation & revocation) + Middleware `authenticate` & `authorize` (RBAC) | **Selesai** |
+| **Fase 4** | Commit 12–21 | Implementasi lengkap 5 fitur CRUDS + Profile, Company, dan Dashboard | Berikutnya |
 | **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | Terjadwal |
 | **Fase 6** | Commit 26–28+ | Konfigurasi Vercel (`vercel.json`), pengujian online Swagger UI & Chatbot UI, finalisasi `README.md` | Terjadwal |
 
@@ -134,3 +138,9 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 - **Commit 5:** Definisi model `Vacancy`, `VacancySkill`, dan `Document`.
 - **Commit 6:** Definisi model transaksi `Application`, `Interview`, `ApplicationReview`, `ApplicationStatusHistory`, `ChatMessage`, serta pemetaan lengkap relasi 1:1, 1:N, dan M:N di `src/models/index.js`.
 - **Commit 7:** Penambahan `bcryptjs`, script `db:sync` dan `db:seed` (15 skill, 2 Student, 2 Recruiter + Company, 5 Vacancy), serta pembaruan `README.md`.
+
+### Detail Log Fase 3
+- **Commit 8:** Pemasangan `jsonwebtoken` & `express-validator`, pembuatan `AppError`, `asyncHandler`, helper JWT (`signAccessToken`, `signRefreshToken`, SHA-256 `hashToken`), dan middleware validasi request.
+- **Commit 9:** Pembuatan middleware `authenticate`, `optionalAuthenticate`, dan `authorize(...roles)` (RBAC).
+- **Commit 10:** Implementasi `auth.validator.js`, `auth.controller.js` (`register`, `login`, `refresh` dengan rotasi single-use & reuse detection, `logout`), dan `auth.routes.js`.
+- **Commit 11:** Integrasi route Auth ke `src/app.js`, pengujian validasi & proteksi Bearer token, serta pembaruan `README.md`.
