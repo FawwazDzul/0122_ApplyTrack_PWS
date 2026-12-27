@@ -1,0 +1,115 @@
+# ApplyTrack — REST API Backend (PWS 2026)
+
+> **Backend REST API Node.js + Express.js + PostgreSQL (Supabase) + Sequelize ORM untuk Aplikasi Manajemen dan Pelacakan Lamaran Magang Mahasiswa (ApplyTrack) beserta Asisten Interaktif ApplyBot.**
+
+---
+
+## Identitas Mahasiswa & Mata Kuliah
+
+| Informasi | Keterangan |
+| :--- | :--- |
+| **Nama Lengkap** | Muhammad Fawwaz Naufal Dzulfikar |
+| **NIM** | 20240140122 |
+| **Program Studi** | Teknologi Informasi, Universitas Muhammadiyah Yogyakarta |
+| **Mata Kuliah** | Pengembangan Web Service (`PWS-TI503-20261`) — Final Project 2026 |
+| **Repositori GitHub** | [FawwazDzul/0122_ApplyTrack_PWS](https://github.com/FawwazDzul/0122_ApplyTrack_PWS) |
+| **URL Deployment (Vercel)** | *(Akan diperbarui pada Fase 6)* |
+| **Swagger UI** | `/api-docs` *(Dijadwalkan pada Fase 5)* |
+| **Web Chatbot UI (ApplyBot)** | `/chat` *(Dijadwalkan pada Fase 5)* |
+
+---
+
+## Arsitektur & Tech Stack
+
+Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entry point `src/app.js` dan `src/server.js` agar kompatibel penuh dengan **Vercel Serverless Functions**.
+
+- **Runtime & Framework:** Node.js + Express.js (`helmet`, `cors`, `morgan`)
+- **Database & ORM:** PostgreSQL (Supabase Cloud) + Sequelize ORM (`sequelize`, `pg`, `pg-hstore`)
+- **Keamanan & Autentikasi (Fase 3):** `bcrypt` password hashing, JWT Access Token (30 menit) & Refresh Token (7 hari, *single-use rotation* & *revocation* via PostgreSQL), serta Role-Based Access Control (`STUDENT` & `RECRUITER`)
+- **File Storage (Fase 4):** Multer (`memoryStorage`) + Supabase Storage (Private Bucket) untuk CV & Portofolio PDF
+- **Dokumentasi & Bonus Fitur (Fase 5):** Swagger / OpenAPI 3.0 (`/api-docs`) + **ApplyBot Chatbot** (Google Gemini API + *database-driven fallback*) beserta **Web Chatbot UI** (`/chat`)
+
+### Struktur Direktori
+
+```text
+0122_ApplyTrack_PWS/
+├── public/                 # Aset statis Landing Page & Web Chatbot UI (Fase 5)
+├── src/
+│   ├── config/             # Konfigurasi env & koneksi Sequelize PostgreSQL (Supabase)
+│   ├── controllers/        # Logika handler setiap endpoint REST API
+│   ├── middlewares/        # Auth Bearer JWT, Role RBAC, Validasi, Error Handler
+│   ├── models/             # Definisi Model Sequelize & Relasi (1:1, 1:N, M:N)
+│   ├── routes/             # Pemetaan route Express modular
+│   ├── services/           # Business logic (Skill Matching, Storage, ApplyBot AI)
+│   ├── utils/              # Helper & Custom AppError
+│   ├── validators/         # Skema validasi request
+│   ├── app.js              # Konfigurasi instance Express (siap serverless Vercel)
+│   └── server.js           # Runner server lokal
+├── .env.example            # Template konfigurasi environment
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+---
+
+## Cakupan Fitur Utama (Roadmap 5 CRUDS + Bonus Chatbot)
+
+1. **Autentikasi & Otorisasi:** Register (`STUDENT`), Login (`STUDENT`/`RECRUITER`), Refresh Token Rotation, Logout Revocation, dan kepemilikan data (`403 Forbidden`).
+2. **CRUDS #1 — Student Skills (`/api/me/skills` & `/api/skills`):** Manajemen skill mahasiswa dari katalog baku + pencarian/filter tingkat penguasaan.
+3. **CRUDS #2 — Vacancies & Non-AI Skill Matching (`/api/vacancies`):** Manajemen lowongan oleh Recruiter, pencarian/filter lowongan aktif, dan kalkulasi kecocokan skill deterministik.
+4. **CRUDS #3 — Documents PDF (`/api/documents`):** Unggah/kelola CV & Portofolio PDF privat (`<= 10 MB`) dengan proteksi *immutable snapshot*.
+5. **CRUDS #4 — Applications, Status History & Reviews (`/api/applications`):** Draft, submit, withdraw, pembaruan status seleksi + audit trail riwayat status & ulasan Recruiter.
+6. **CRUDS #5 — Interviews (`/api/interviews`):** Penjadwalan, pencarian, pembaruan, dan pembatalan jadwal wawancara.
+7. **Fitur Bonus — ApplyBot Chatbot & Web UI (`/api/chat` & `/chat`):** Asisten karier & pelacakan magang berbasis konteks database ApplyTrack dengan antarmuka web responsif.
+
+---
+
+## Cara Menjalankan di Lokal
+
+1. **Clone repositori & instal dependensi:**
+   ```bash
+   git clone https://github.com/FawwazDzul/0122_ApplyTrack_PWS.git
+   cd 0122_ApplyTrack_PWS
+   npm install
+   ```
+2. **Salin template environment dan isi kredensial Supabase:**
+   ```bash
+   cp .env.example .env
+   ```
+   Sesuaikan `DATABASE_URL` dengan PostgreSQL Connection String dari proyek **Supabase** kamu (gunakan *Session/Transaction Pooler* dengan `DB_SSL=true`).
+3. **Jalankan server development:**
+   ```bash
+   npm run dev
+   ```
+4. **Uji endpoint kesehatan server:**
+   ```bash
+   curl http://localhost:5000/api/health
+   ```
+
+---
+
+## Endpoint Aktif Saat Ini
+
+| Metode | Endpoint | Autentikasi | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Publik | Ringkasan informasi ApplyTrack REST API |
+| `GET` | `/api/health` | Publik | Cek status server, uptime, dan konektivitas PostgreSQL (Sequelize) |
+
+---
+
+## Log Progres Pengembangan (Target 25+ Commit Bertahap)
+
+| Fase | Target Commit | Ringkasan Pekerjaan | Status |
+| :--- | :--- | :--- | :--- |
+| **Fase 1** | Commit 1–3 | Inisialisasi Node.js/Express, struktur Modular MVC, `.gitignore`, `.env.example`, koneksi Sequelize PostgreSQL/Supabase, endpoint `/api/health`, dan `README.md` awal | **Selesai** |
+| **Fase 2** | Commit 4–7 | Definisi Model Sequelize (11 tabel SRS + `refresh_tokens` + `chat_messages`), relasi 1:1 / 1:N / M:N, sinkronisasi DB & seeder demo | Berikutnya |
+| **Fase 3** | Commit 8–11 | Modul Auth (`bcrypt`, JWT Access + Refresh Token rotation & revocation) + Middleware `authenticate` & `authorize` (RBAC) | Terjadwal |
+| **Fase 4** | Commit 12–21 | Implementasi lengkap 5 fitur CRUDS + Profile, Company, dan Dashboard | Terjadwal |
+| **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | Terjadwal |
+| **Fase 6** | Commit 26–28+ | Konfigurasi Vercel (`vercel.json`), pengujian online Swagger UI & Chatbot UI, finalisasi `README.md` | Terjadwal |
+
+### Detail Log Fase 1
+- **Commit 1:** Inisialisasi `package.json`, dependensi inti, struktur folder Modular MVC, `.gitignore` (mengabaikan `_ref_old_backend/` dan `.env`), serta `.env.example`.
+- **Commit 2:** Pembuatan `src/config/env.js`, `src/config/database.js` (Sequelize + `pg` siap Supabase SSL & Vercel), `src/routes/health.routes.js`, `src/app.js`, dan `src/server.js`.
+- **Commit 3:** Penyusunan dokumentasi awal `README.md` lengkap dengan panduan setup dan tabel progres berkala.
