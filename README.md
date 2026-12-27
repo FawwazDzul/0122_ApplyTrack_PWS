@@ -114,6 +114,13 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | `POST` | `/api/login` | Publik | Login `STUDENT`/`RECRUITER` → `access_token` (30m) + `refresh_token` (7h) |
 | `POST` | `/api/refresh` | `refresh_token` | Rotasi *refresh token* single-use (+ deteksi reuse) & terbitkan token baru |
 | `POST` | `/api/logout` | `Bearer access_token` | Cabut (*revoke*) *refresh token* di PostgreSQL |
+| `GET / PUT` | `/api/me` | `Bearer` (`PUT`: `STUDENT`) | Lihat & perbarui profil pribadi Student |
+| `GET / PUT` | `/api/companies` | `Bearer` (`RECRUITER`) | Lihat & ubah profil perusahaan milik Recruiter (`403` lintas perusahaan) |
+| `GET` | `/api/skills` | `Bearer` (Shared) | Cari katalog master `skills` berdasarkan nama/kategori |
+| `GET / POST / PUT / DELETE` | `/api/me/skills` | `Bearer` (`STUDENT`) | **CRUDS #1** Skill Student + search/filter (`q`, `category`, `proficiency_level`) |
+| `GET / POST / PUT / DELETE` | `/api/vacancies` | `Bearer` (Tulis: `RECRUITER`) | **CRUDS #2** Lowongan, search/filter, arsip `CLOSED`, & *Non-AI Skill Matching* |
+| `GET / POST / PUT / DELETE` | `/api/documents` | `Bearer` (`STUDENT`) | **CRUDS #3** Dokumen PDF (`<= 10 MB`), Supabase Private Storage, & *immutable snapshot* |
+| `GET` | `/api/documents/:id/download` | `Bearer` (Pemilik / Recruiter terkait) | Streaming unduh berkas PDF privat terotorisasi |
 
 ---
 
@@ -124,7 +131,8 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | **Fase 1** | Commit 1–3 | Inisialisasi Node.js/Express, struktur Modular MVC, `.gitignore`, `.env.example`, koneksi Sequelize PostgreSQL/Supabase, endpoint `/api/health`, dan `README.md` awal | **Selesai** |
 | **Fase 2** | Commit 4–7 | Definisi Model Sequelize (11 tabel SRS + `refresh_tokens` + `chat_messages`), relasi 1:1 / 1:N / M:N, sinkronisasi DB & seeder demo | **Selesai** |
 | **Fase 3** | Commit 8–11 | Modul Auth (`bcrypt`, JWT Access + Refresh Token rotation & revocation) + Middleware `authenticate` & `authorize` (RBAC) | **Selesai** |
-| **Fase 4** | Commit 12–21 | Implementasi lengkap 5 fitur CRUDS + Profile, Company, dan Dashboard | Berikutnya |
+| **Fase 4A** | Commit 12–16 | Profile, Company, **CRUDS #1** Student Skills, **CRUDS #2** Vacancies + Non-AI Skill Matching, **CRUDS #3** Documents PDF + Supabase Storage | **Selesai** |
+| **Fase 4B** | Commit 17–21 | **CRUDS #4** Applications + Status History + Reviews, **CRUDS #5** Interviews, & Dashboard | Berikutnya |
 | **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | Terjadwal |
 | **Fase 6** | Commit 26–28+ | Konfigurasi Vercel (`vercel.json`), pengujian online Swagger UI & Chatbot UI, finalisasi `README.md` | Terjadwal |
 
@@ -144,3 +152,10 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 - **Commit 9:** Pembuatan middleware `authenticate`, `optionalAuthenticate`, dan `authorize(...roles)` (RBAC).
 - **Commit 10:** Implementasi `auth.validator.js`, `auth.controller.js` (`register`, `login`, `refresh` dengan rotasi single-use & reuse detection, `logout`), dan `auth.routes.js`.
 - **Commit 11:** Integrasi route Auth ke `src/app.js`, pengujian validasi & proteksi Bearer token, serta pembaruan `README.md`.
+
+### Detail Log Fase 4A
+- **Commit 12:** Implementasi Profile Student (`/api/me`) dan Company Recruiter (`/api/companies`) beserta proteksi kepemilikan `403`.
+- **Commit 13:** Implementasi **CRUDS #1 Student Skills** (`/api/skills` & `/api/me/skills`) dengan pencarian PostgreSQL `Op.iLike`.
+- **Commit 14:** Implementasi **CRUDS #2 Vacancies** (`/api/vacancies`) dan **Non-AI Skill Matching Service** (termasuk fallback `FR-MATCH-03` dan arsip `CLOSED`).
+- **Commit 15:** Pemasangan `multer` & `@supabase/supabase-js`, middleware upload PDF (`<= 10 MB`), dan `storage.service.js` untuk Supabase Storage Private Bucket.
+- **Commit 16:** Implementasi **CRUDS #3 Documents PDF** (`/api/documents` & `/download` + *immutable snapshot*), pendaftaran route di `src/app.js`, dan pembaruan `README.md`.

@@ -5,6 +5,10 @@ const morgan = require('morgan');
 const env = require('./config/env');
 const healthRoutes = require('./routes/health.routes');
 const authRoutes = require('./routes/auth.routes');
+const profileRoutes = require('./routes/profile.routes');
+const skillRoutes = require('./routes/skill.routes');
+const vacancyRoutes = require('./routes/vacancy.routes');
+const documentRoutes = require('./routes/document.routes');
 const AppError = require('./utils/AppError');
 
 const app = express();
@@ -40,6 +44,10 @@ app.get('/', (req, res) => {
 // API Routes
 app.use('/api/health', healthRoutes);
 app.use('/api', authRoutes);
+app.use('/api', profileRoutes);
+app.use('/api', skillRoutes);
+app.use('/api', vacancyRoutes);
+app.use('/api', documentRoutes);
 
 // Temporary 404 handler (will be unified with centralized error handling in Phase 5)
 app.use((req, res) => {
@@ -51,6 +59,18 @@ app.use((req, res) => {
 
 // Basic operational error handler (expanded to full centralized handler in Phase 5)
 app.use((err, req, res, next) => {
+  if (err && err.name === 'MulterError') {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Ukuran berkas PDF tidak boleh melebihi 10 MB.'
+        : `Gagal memproses unggahan berkas: ${err.message}`;
+    return res.status(422).json({
+      success: false,
+      message,
+      errors: { file: [message] },
+    });
+  }
+
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       success: false,
