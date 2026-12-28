@@ -121,6 +121,11 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | `GET / POST / PUT / DELETE` | `/api/vacancies` | `Bearer` (Tulis: `RECRUITER`) | **CRUDS #2** Lowongan, search/filter, arsip `CLOSED`, & *Non-AI Skill Matching* |
 | `GET / POST / PUT / DELETE` | `/api/documents` | `Bearer` (`STUDENT`) | **CRUDS #3** Dokumen PDF (`<= 10 MB`), Supabase Private Storage, & *immutable snapshot* |
 | `GET` | `/api/documents/:id/download` | `Bearer` (Pemilik / Recruiter terkait) | Streaming unduh berkas PDF privat terotorisasi |
+| `GET / POST / PUT / DELETE` | `/api/applications` | `Bearer` (Tulis: `STUDENT`) | **CRUDS #4** Lamaran & Draft + search/filter (`q`, `status`, `vacancy_id`) |
+| `POST / PATCH / GET` | `/api/applications/:id/{submit,withdraw,status,histories}` | `Bearer` (RBAC) | Workflow state machine lamaran & audit trail kronologis |
+| `GET / POST / PUT` | `/api/applications/:id/review` | `Bearer` (Tulis: `RECRUITER`) | Ulasan & penilaian (`cv_rating`, `skill_rating`, `portfolio_rating`, `comment`) |
+| `GET / POST / PUT / DELETE` | `/api/interviews` | `Bearer` (Tulis: `RECRUITER`) | **CRUDS #5** Jadwal wawancara + search/filter (`q`, `status`, `from`, `to`) |
+| `GET` | `/api/dashboard` | `Bearer` (Role-scoped) | Ringkasan statistik, wawancara mendatang, & rekomendasi top 3 lowongan |
 
 ---
 
@@ -132,8 +137,8 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | **Fase 2** | Commit 4–7 | Definisi Model Sequelize (11 tabel SRS + `refresh_tokens` + `chat_messages`), relasi 1:1 / 1:N / M:N, sinkronisasi DB & seeder demo | **Selesai** |
 | **Fase 3** | Commit 8–11 | Modul Auth (`bcrypt`, JWT Access + Refresh Token rotation & revocation) + Middleware `authenticate` & `authorize` (RBAC) | **Selesai** |
 | **Fase 4A** | Commit 12–16 | Profile, Company, **CRUDS #1** Student Skills, **CRUDS #2** Vacancies + Non-AI Skill Matching, **CRUDS #3** Documents PDF + Supabase Storage | **Selesai** |
-| **Fase 4B** | Commit 17–21 | **CRUDS #4** Applications + Status History + Reviews, **CRUDS #5** Interviews, & Dashboard | Berikutnya |
-| **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | Terjadwal |
+| **Fase 4B** | Commit 17–21 | **CRUDS #4** Applications + Status History + Reviews, **CRUDS #5** Interviews, & Dashboard | **Selesai** |
+| **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | Berikutnya |
 | **Fase 6** | Commit 26–28+ | Konfigurasi Vercel (`vercel.json`), pengujian online Swagger UI & Chatbot UI, finalisasi `README.md` | Terjadwal |
 
 ### Detail Log Fase 1
@@ -159,3 +164,10 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 - **Commit 14:** Implementasi **CRUDS #2 Vacancies** (`/api/vacancies`) dan **Non-AI Skill Matching Service** (termasuk fallback `FR-MATCH-03` dan arsip `CLOSED`).
 - **Commit 15:** Pemasangan `multer` & `@supabase/supabase-js`, middleware upload PDF (`<= 10 MB`), dan `storage.service.js` untuk Supabase Storage Private Bucket.
 - **Commit 16:** Implementasi **CRUDS #3 Documents PDF** (`/api/documents` & `/download` + *immutable snapshot*), pendaftaran route di `src/app.js`, dan pembaruan `README.md`.
+
+### Detail Log Fase 4B
+- **Commit 17:** Implementasi core **CRUDS #4 Applications** (`/api/applications` Draft, Read/Search `Op.iLike`, Update Draft, Delete Draft).
+- **Commit 18:** Implementasi workflow state machine lamaran (`/submit`, `/withdraw`, `PATCH /status`, `GET /histories`) beserta audit trail otomatis.
+- **Commit 19:** Implementasi modul ulasan & rating Recruiter (`/api/applications/:id/review`).
+- **Commit 20:** Implementasi **CRUDS #5 Interviews** (`/api/interviews` + promosi otomatis lamaran ke status `INTERVIEW`).
+- **Commit 21:** Implementasi Dashboard ringkasan Student & Recruiter (`/api/dashboard`), integrasi seluruh route Fase 4B di `src/app.js`, dan pembaruan `README.md`.

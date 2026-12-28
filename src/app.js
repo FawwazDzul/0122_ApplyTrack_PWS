@@ -9,6 +9,9 @@ const profileRoutes = require('./routes/profile.routes');
 const skillRoutes = require('./routes/skill.routes');
 const vacancyRoutes = require('./routes/vacancy.routes');
 const documentRoutes = require('./routes/document.routes');
+const applicationRoutes = require('./routes/application.routes');
+const interviewRoutes = require('./routes/interview.routes');
+const dashboardRoutes = require('./routes/dashboard.routes');
 const AppError = require('./utils/AppError');
 
 const app = express();
@@ -48,6 +51,9 @@ app.use('/api', profileRoutes);
 app.use('/api', skillRoutes);
 app.use('/api', vacancyRoutes);
 app.use('/api', documentRoutes);
+app.use('/api', applicationRoutes);
+app.use('/api', interviewRoutes);
+app.use('/api', dashboardRoutes);
 
 // Temporary 404 handler (will be unified with centralized error handling in Phase 5)
 app.use((req, res) => {
