@@ -1,0 +1,93 @@
+<mxfile><diagram name="Use Case ApplyTrack PWS 2026"><mxGraphModel adaptiveColors="auto">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="sys" value="ApplyTrack REST API &amp; ApplyBot System (PWS 2026)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;fillColor=#F8FAFC;strokeColor=#0F294A;strokeWidth=2;fontColor=#0F294A;spacingTop=10;" vertex="1" parent="1">
+      <mxGeometry x="210" y="20" width="560" height="720" as="geometry"/>
+    </mxCell>
+    <mxCell id="act_guest" value="Guest" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E2E8F0;strokeColor=#0F294A;fontStyle=1;fontColor=#0F172A;labelPerimeter=1;" vertex="1" parent="1">
+      <mxGeometry x="60" y="80" width="40" height="75" as="geometry"/>
+    </mxCell>
+    <mxCell id="act_student" value="Student" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#CCFBF1;strokeColor=#0D9488;fontStyle=1;fontColor=#0F172A;labelPerimeter=1;" vertex="1" parent="1">
+      <mxGeometry x="60" y="320" width="40" height="75" as="geometry"/>
+    </mxCell>
+    <mxCell id="act_recruiter" value="Recruiter" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontStyle=1;fontColor=#0F172A;labelPerimeter=1;" vertex="1" parent="1">
+      <mxGeometry x="860" y="320" width="40" height="75" as="geometry"/>
+    </mxCell>
+    <mxCell id="act_ext" value="External APIs&lt;br&gt;(Gemini AI &amp;amp;&lt;br&gt;Supabase Storage)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;fontStyle=1;fontSize=11;fontColor=#78350F;" vertex="1" parent="1">
+      <mxGeometry x="820" y="590" width="130" height="70" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="uc1" value="UC-01: Register Akun Student" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F294A;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="40" y="50" width="210" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc2" value="UC-02: Login, Refresh Token &amp;amp; Logout" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F294A;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="300" y="50" width="225" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc3" value="UC-03: Kelola Profil Student (/api/me)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="40" y="125" width="220" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc4" value="UC-04: Kelola Profil Perusahaan (/api/companies)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#1D4ED8;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="290" y="125" width="235" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc5" value="UC-05: CRUDS #1 Student Skills &amp;amp; Katalog" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="40" y="200" width="225" height="46" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc6" value="UC-06: CRUDS #2 Lowongan &amp;amp; Non-AI Skill Matching" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F294A;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="285" y="200" width="245" height="46" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc7" value="UC-07: CRUDS #3 Dokumen PDF Privat &amp;amp; Snapshot" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="40" y="280" width="235" height="46" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc8" value="UC-08: Unduh PDF Terotorisasi" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F294A;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="310" y="280" width="210" height="46" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc9" value="UC-09: CRUDS #4 Lamaran (Draft, Submit, Withdraw)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="40" y="360" width="245" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc10" value="UC-10: Update Status Seleksi &amp;amp; Audit Trail" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#1D4ED8;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="305" y="360" width="225" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc11" value="UC-11: Beri &amp;amp; Lihat Review Lamaran" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F294A;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="165" y="440" width="230" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc12" value="UC-12: CRUDS #5 Jadwal Wawancara" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F294A;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="165" y="510" width="230" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc13" value="UC-13: Lihat Dashboard Statistik &amp;amp; Rekomendasi" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F294A;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="150" y="580" width="260" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc14" value="UC-14: Konsultasi Chatbot ApplyBot (/chat &amp;amp; /api/chat)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#B45309;fontStyle=1;fontSize=11;" vertex="1" parent="sys">
+      <mxGeometry x="135" y="650" width="290" height="48" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e1" edge="1" source="act_guest" target="uc1" style="endArrow=none;html=1;strokeColor=#475569;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e2" edge="1" source="act_guest" target="uc2" style="endArrow=none;html=1;strokeColor=#475569;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e3" edge="1" source="act_guest" target="uc14" style="endArrow=none;html=1;strokeColor=#B45309;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+    <mxCell id="e4" edge="1" source="act_student" target="uc2" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e5" edge="1" source="act_student" target="uc3" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e6" edge="1" source="act_student" target="uc5" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e7" edge="1" source="act_student" target="uc6" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e8" edge="1" source="act_student" target="uc7" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e9" edge="1" source="act_student" target="uc8" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e10" edge="1" source="act_student" target="uc9" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e11" edge="1" source="act_student" target="uc11" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e12" edge="1" source="act_student" target="uc12" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e13" edge="1" source="act_student" target="uc13" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e14" edge="1" source="act_student" target="uc14" style="endArrow=none;html=1;strokeColor=#0D9488;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+    <mxCell id="e15" edge="1" source="act_recruiter" target="uc2" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e16" edge="1" source="act_recruiter" target="uc4" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e17" edge="1" source="act_recruiter" target="uc6" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e18" edge="1" source="act_recruiter" target="uc8" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e19" edge="1" source="act_recruiter" target="uc10" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e20" edge="1" source="act_recruiter" target="uc11" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e21" edge="1" source="act_recruiter" target="uc12" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e22" edge="1" source="act_recruiter" target="uc13" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e23" edge="1" source="act_recruiter" target="uc14" style="endArrow=none;html=1;strokeColor=#1D4ED8;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+    <mxCell id="e24" edge="1" source="uc7" target="act_ext" style="dashed=1;endArrow=open;html=1;strokeColor=#B45309;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e25" edge="1" source="uc14" target="act_ext" style="dashed=1;endArrow=open;html=1;strokeColor=#B45309;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root>
+</mxGraphModel></diagram></mxfile>

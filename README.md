@@ -14,9 +14,10 @@
 | **Mata Kuliah** | Pengembangan Web Service (`PWS-TI503-20261`) — Final Project 2026 |
 | **Repositori GitHub** | [FawwazDzul/0122_ApplyTrack_PWS](https://github.com/FawwazDzul/0122_ApplyTrack_PWS) |
 | **Database Cloud** | Supabase PostgreSQL (`applytrack-pws`, region `ap-southeast-1`) |
-| **URL Deployment (Vercel)** | Siap deploy via `vercel.json` + `api/index.js` *(perbarui URL publik setelah import di Vercel)* |
-| **Swagger UI** | `/api-docs` (OpenAPI 3.0 + Bearer Auth) |
-| **Web Chatbot UI (ApplyBot)** | `/chat` (Gemini API + Database Fallback) |
+| **URL Deployment (Vercel)** | [https://0122-applytrack-pws.vercel.app](https://0122-applytrack-pws.vercel.app) |
+| **Swagger UI** | [https://0122-applytrack-pws.vercel.app/api-docs](https://0122-applytrack-pws.vercel.app/api-docs) |
+| **Web Chatbot UI (ApplyBot)** | [https://0122-applytrack-pws.vercel.app/chat](https://0122-applytrack-pws.vercel.app/chat) |
+| **Diagram Arsitektur** | [ERD (Draw.io)](docs/erd-applytrack.drawio) · [Use Case (Draw.io)](docs/usecase-applytrack.drawio) |
 
 ---
 
@@ -216,3 +217,4 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 - **Commit 26:** Pembuatan `api/index.js`, `vercel.json` (termasuk bundling `public/**`), dan script E2E smoke test (`npm run test:smoke`).
 - **Commit 27:** Penerapan skema 13 tabel PostgreSQL (`001_initial_schema.sql`) dan seeding data demo (4 user, 2 company, 15 skill, 5 vacancy) ke database cloud **Supabase (`applytrack-pws`)**.
 - **Commit 28:** Finalisasi `README.md` dengan panduan deployment Vercel, Environment Variables, dan skenario pengujian online Swagger UI & ApplyBot Web UI.
+- **Commit 29:** Deployment produksi ke Vercel (`https://0122-applytrack-pws.vercel.app`), penyimpanan file diagram ERD & Use Case (`docs/`), dan pembaruan URL live di `README.md`.
