@@ -1,5 +1,6 @@
 const express = require('express');
 const applicationController = require('../controllers/application.controller');
+const reviewController = require('../controllers/review.controller');
 const { authenticate } = require('../middlewares/auth.middleware');
 const authorize = require('../middlewares/role.middleware');
 const validate = require('../middlewares/validate.middleware');
@@ -9,6 +10,7 @@ const {
   updateApplicationValidator,
   withdrawApplicationValidator,
   updateApplicationStatusValidator,
+  reviewValidator,
 } = require('../validators/application.validator');
 const { User } = require('../models');
 
@@ -81,6 +83,31 @@ router.get(
   applicationIdParamValidator,
   validate,
   applicationController.histories
+);
+
+// Application Reviews / Recruiter Feedback
+router.get(
+  '/applications/:id/review',
+  authenticate,
+  applicationIdParamValidator,
+  validate,
+  reviewController.show
+);
+router.post(
+  '/applications/:id/review',
+  authenticate,
+  authorize(User.ROLES.RECRUITER),
+  reviewValidator,
+  validate,
+  reviewController.store
+);
+router.put(
+  '/applications/:id/review',
+  authenticate,
+  authorize(User.ROLES.RECRUITER),
+  reviewValidator,
+  validate,
+  reviewController.update
 );
 
 module.exports = router;
