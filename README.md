@@ -13,7 +13,8 @@
 | **Program Studi** | Teknologi Informasi, Universitas Muhammadiyah Yogyakarta |
 | **Mata Kuliah** | Pengembangan Web Service (`PWS-TI503-20261`) — Final Project 2026 |
 | **Repositori GitHub** | [FawwazDzul/0122_ApplyTrack_PWS](https://github.com/FawwazDzul/0122_ApplyTrack_PWS) |
-| **URL Deployment (Vercel)** | *(Akan diperbarui pada Fase 6)* |
+| **Database Cloud** | Supabase PostgreSQL (`applytrack-pws`, region `ap-southeast-1`) |
+| **URL Deployment (Vercel)** | Siap deploy via `vercel.json` + `api/index.js` *(perbarui URL publik setelah import di Vercel)* |
 | **Swagger UI** | `/api-docs` (OpenAPI 3.0 + Bearer Auth) |
 | **Web Chatbot UI (ApplyBot)** | `/chat` (Gemini API + Database Fallback) |
 
@@ -33,19 +34,23 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 
 ```text
 0122_ApplyTrack_PWS/
-├── public/                 # Aset statis Landing Page & Web Chatbot UI (Fase 5)
+├── api/
+│   └── index.js            # Vercel Serverless Function entry point (exports Express app)
+├── public/                 # Portal Landing Page (/) & Web Chatbot UI (/chat)
 ├── src/
-│   ├── config/             # Konfigurasi env & koneksi Sequelize PostgreSQL (Supabase)
+│   ├── config/             # Konfigurasi env, Sequelize PostgreSQL (Supabase), & OpenAPI spec
 │   ├── controllers/        # Logika handler setiap endpoint REST API
-│   ├── database/           # Script sinkronisasi skema (sync.js) & seeder demo (seed.js)
-│   ├── middlewares/        # Auth Bearer JWT, Role RBAC, Validasi, Error Handler
+│   ├── database/           # SQL migration, Sequelize sync.js, & demo seed.js
+│   ├── middlewares/        # Auth Bearer JWT, Role RBAC, Multer PDF, Validasi, Error Handler
 │   ├── models/             # 13 Model Sequelize & relasi terpusat (1:1, 1:N, M:N)
 │   ├── routes/             # Pemetaan route Express modular
-│   ├── services/           # Business logic (Skill Matching, Storage, ApplyBot AI)
-│   ├── utils/              # Helper & Custom AppError
-│   ├── validators/         # Skema validasi request
-│   ├── app.js              # Konfigurasi instance Express (siap serverless Vercel)
+│   ├── scripts/            # End-to-End Smoke Test (lokal & Vercel)
+│   ├── services/           # Business logic (Skill Matching, Supabase Storage, ApplyBot AI)
+│   ├── utils/              # Helper JWT & Custom AppError
+│   ├── validators/         # Skema validasi request (express-validator)
+│   ├── app.js              # Konfigurasi instance Express (serverless-ready)
 │   └── server.js           # Runner server lokal
+├── vercel.json             # Konfigurasi routing & bundling Vercel Serverless
 ├── .env.example            # Template konfigurasi environment
 ├── .gitignore
 ├── package.json
@@ -89,10 +94,34 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
    ```bash
    npm run dev
    ```
-5. **Uji endpoint kesehatan server:**
+5. **Uji endpoint & smoke test otomatis:**
    ```bash
-   curl http://localhost:5000/api/health
+   npm run test:smoke
+   # Atau uji ke URL deployment Vercel:
+   # BASE_URL=https://<project-anda>.vercel.app npm run test:smoke
    ```
+
+---
+
+## Panduan Deployment ke Vercel & Pengujian Online
+
+1. Buka [Vercel Dashboard](https://vercel.com/new) → **Import Git Repository** → pilih `FawwazDzul/0122_ApplyTrack_PWS`.
+2. Tambahkan **Environment Variables** berikut pada pengaturan proyek Vercel:
+   - `NODE_ENV` = `production`
+   - `DATABASE_URL` = *(URI Transaction/Session Pooler dari Supabase Dashboard proyek `applytrack-pws` → tombol Connect)*
+   - `DB_SSL` = `true`
+   - `JWT_ACCESS_SECRET` = *(string acak kuat minimal 32 karakter)*
+   - `JWT_REFRESH_SECRET` = *(string acak kuat minimal 32 karakter berbeda)*
+   - `SUPABASE_URL` = `https://xvjxudezdxemdqkbigmi.supabase.co`
+   - `SUPABASE_SERVICE_ROLE_KEY` = *(dari Supabase Project Settings → API Keys)*
+   - `SUPABASE_STORAGE_BUCKET` = `applytrack-documents`
+   - `GEMINI_API_KEY` = *(API key Google Gemini untuk ApplyBot)*
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
+3. Klik **Deploy**. Setelah online, verifikasi 4 halaman utama:
+   - **`/`** — Portal ApplyTrack API (cek badge `API ONLINE` & `PostgreSQL: Terhubung (Supabase)`).
+   - **`/api-docs`** — Swagger UI: uji `POST /api/login` (`student@applytrack.test` / `password123`), klik **Authorize**, tempel `access_token`, lalu uji seluruh endpoint 5 CRUDS.
+   - **`/chat`** — Web Chatbot UI **ApplyBot**: uji mode tamu & klik **Isi Demo Student** → **Masuk Mode Personal** untuk menanyakan status lamaran dan rekomendasi lowongan.
+   - **`/api/health`** — Verifikasi JSON status server & koneksi database.
 
 ---
 
@@ -144,7 +173,7 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | **Fase 4A** | Commit 12–16 | Profile, Company, **CRUDS #1** Student Skills, **CRUDS #2** Vacancies + Non-AI Skill Matching, **CRUDS #3** Documents PDF + Supabase Storage | **Selesai** |
 | **Fase 4B** | Commit 17–21 | **CRUDS #4** Applications + Status History + Reviews, **CRUDS #5** Interviews, & Dashboard | **Selesai** |
 | **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | **Selesai** |
-| **Fase 6** | Commit 26–28+ | Konfigurasi Vercel (`vercel.json`), pengujian online Swagger UI & Chatbot UI, finalisasi `README.md` | Berikutnya |
+| **Fase 6** | Commit 26–28 | Konfigurasi Vercel (`vercel.json` + `api/index.js`), migrasi & seed Supabase (`applytrack-pws`), smoke test E2E, dan finalisasi `README.md` | **Selesai** |
 
 ### Detail Log Fase 1
 - **Commit 1:** Inisialisasi `package.json`, dependensi inti, struktur folder Modular MVC, `.gitignore` (mengabaikan `_ref_old_backend/` dan `.env`), serta `.env.example`.
@@ -182,3 +211,8 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 - **Commit 23:** Implementasi backend **ApplyBot Chatbot** (`POST /api/chat`, `GET/DELETE /api/chat/history`) dengan Google Gemini (`gemini-3.5-flash-lite`) + konteks data PostgreSQL + *database-driven fallback*.
 - **Commit 24:** Pembangunan Portal API (`/`) dan tampilan Web Chatbot UI (`/chat`) dengan gaya editorial modern (`ui-ux-pro-max`), dukungan mode tamu + login JWT, dan ikon SVG aksesibel.
 - **Commit 25:** Integrasi **Swagger UI (`/api-docs`)** dan `/api-docs.json` lengkap untuk seluruh endpoint + tombol Authorize Bearer Token + pembaruan `README.md`.
+
+### Detail Log Fase 6
+- **Commit 26:** Pembuatan `api/index.js`, `vercel.json` (termasuk bundling `public/**`), dan script E2E smoke test (`npm run test:smoke`).
+- **Commit 27:** Penerapan skema 13 tabel PostgreSQL (`001_initial_schema.sql`) dan seeding data demo (4 user, 2 company, 15 skill, 5 vacancy) ke database cloud **Supabase (`applytrack-pws`)**.
+- **Commit 28:** Finalisasi `README.md` dengan panduan deployment Vercel, Environment Variables, dan skenario pengujian online Swagger UI & ApplyBot Web UI.
