@@ -12,7 +12,7 @@ const documentRoutes = require('./routes/document.routes');
 const applicationRoutes = require('./routes/application.routes');
 const interviewRoutes = require('./routes/interview.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
-const AppError = require('./utils/AppError');
+const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
 
@@ -55,40 +55,8 @@ app.use('/api', applicationRoutes);
 app.use('/api', interviewRoutes);
 app.use('/api', dashboardRoutes);
 
-// Temporary 404 handler (will be unified with centralized error handling in Phase 5)
-app.use((req, res) => {
-  return res.status(404).json({
-    success: false,
-    message: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan.`,
-  });
-});
-
-// Basic operational error handler (expanded to full centralized handler in Phase 5)
-app.use((err, req, res, next) => {
-  if (err && err.name === 'MulterError') {
-    const message =
-      err.code === 'LIMIT_FILE_SIZE'
-        ? 'Ukuran berkas PDF tidak boleh melebihi 10 MB.'
-        : `Gagal memproses unggahan berkas: ${err.message}`;
-    return res.status(422).json({
-      success: false,
-      message,
-      errors: { file: [message] },
-    });
-  }
-
-  if (err instanceof AppError) {
-    return res.status(err.statusCode).json({
-      success: false,
-      message: err.message,
-      ...(err.errors ? { errors: err.errors } : {}),
-    });
-  }
-
-  return res.status(err.statusCode || 500).json({
-    success: false,
-    message: env.isProduction ? 'Terjadi kesalahan internal pada server.' : err.message,
-  });
-});
+// Centralized 404 & Error Handling
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = app;
