@@ -7,6 +7,8 @@ const {
   applicationIdParamValidator,
   createApplicationValidator,
   updateApplicationValidator,
+  withdrawApplicationValidator,
+  updateApplicationStatusValidator,
 } = require('../validators/application.validator');
 const { User } = require('../models');
 
@@ -46,6 +48,39 @@ router.delete(
   applicationIdParamValidator,
   validate,
   applicationController.destroy
+);
+
+// Workflow transitions & audit trail
+router.post(
+  '/applications/:id/submit',
+  authenticate,
+  authorize(User.ROLES.STUDENT),
+  applicationIdParamValidator,
+  validate,
+  applicationController.submit
+);
+router.post(
+  '/applications/:id/withdraw',
+  authenticate,
+  authorize(User.ROLES.STUDENT),
+  withdrawApplicationValidator,
+  validate,
+  applicationController.withdraw
+);
+router.patch(
+  '/applications/:id/status',
+  authenticate,
+  authorize(User.ROLES.RECRUITER),
+  updateApplicationStatusValidator,
+  validate,
+  applicationController.updateStatus
+);
+router.get(
+  '/applications/:id/histories',
+  authenticate,
+  applicationIdParamValidator,
+  validate,
+  applicationController.histories
 );
 
 module.exports = router;

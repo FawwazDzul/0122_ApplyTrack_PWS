@@ -415,12 +415,275 @@ const destroy = asyncHandler(async (req, res) => {
   });
 });
 
+const ALLOWED_RECRUITER_TRANSITIONS = Object.freeze({
+  [Application.STATUSES.SUBMITTED]: [
+    Application.STATUSES.UNDER_REVIEW,
+    Application.STATUSES.INTERVIEW,
+    Application.STATUSES.REJECTED,
+  ],
+  [Application.STATUSES.UNDER_REVIEW]: [
+    Application.STATUSES.INTERVIEW,
+    Application.STATUSES.ACCEPTED,
+    Application.STATUSES.REJECTED,
+  ],
+  [Application.STATUSES.INTERVIEW]: [
+    Application.STATUSES.ACCEPTED,
+    Application.STATUSES.REJECTED,
+  ],
+});
+
+/**
+ * Submit lamaran dari status DRAFT ke SUBMITTED (Student only).
+ * POST /api/applications/:id/submit
+ */
+const submit = asyncHandler(async (req, res) => {
+  const application = await Application.findByPk(req.params.id, {
+    include: [{ model: Vacancy, as: 'vacancy' }],
+  });
+
+  if (!application) {
+    throw new AppError('Lamaran tidak ditemukan.', 404);
+  }
+
+  if (application.student_id !== req.user.id) {
+    throw new AppError('Anda tidak berwenang mengirim lamaran milik Student lain.', 403);
+  }
+
+  if (application.status !== Application.STATUSES.DRAFT) {
+    throw new AppError('Hanya lamaran berstatus DRAFT yang dapat dikirim.', 422);
+  }
+
+  if (!application.cv_document_id) {
+    throw new AppError('Dokumen CV wajib dilampirkan sebelum mengirim lamaran.', 422, {
+      cv_document_id: ['Lampirkan dokumen CV terlebih dahulu.'],
+    });
+  }
+
+  if (!application.vacancy || !application.vacancy.isAcceptingApplications()) {
+    throw new AppError('Lowongan sudah ditutup atau melewati batas deadline pendaftaran.', 422);
+  }
+
+  const fromStatus = application.status;
+
+  await sequelize.transaction(async (transaction) => {
+    await application.update(
+      {
+        status: Application.STATUSES.SUBMITTED,
+        submitted_at: new Date(),
+      },
+      { transaction }
+    );
+
+    await ApplicationStatusHistory.create(
+      {
+        application_id: application.id,
+        from_status: fromStatus,
+        to_status: Application.STATUSES.SUBMITTED,
+        changed_by: req.user.id,
+        note: 'Lamaran dikirim oleh Student.',
+        changed_at: new Date(),
+      },
+      { transaction }
+    );
+  });
+
+  const hydrated = await getHydratedApplication(application.id, true);
+
+  return res.status(200).json({
+    success: true,
+    message: 'Lamaran berhasil dikirim ke perusahaan.',
+    data: formatApplication(hydrated, req),
+  });
+});
+
+/**
+ * Tarik kembali lamaran terkirim menjadi WITHDRAWN (Student only).
+ * POST /api/applications/:id/withdraw
+ */
+const withdraw = asyncHandler(async (req, res) => {
+  const application = await Application.findByPk(req.params.id, {
+    include: [{ model: Interview, as: 'interview' }],
+  });
+
+  if (!application) {
+    throw new AppError('Lamaran tidak ditemukan.', 404);
+  }
+
+  if (application.student_id !== req.user.id) {
+    throw new AppError('Anda tidak berwenang menarik lamaran milik Student lain.', 403);
+  }
+
+  if (application.status === Application.STATUSES.DRAFT) {
+    throw new AppError('Lamaran masih berstatus DRAFT. Hapus langsung melalui DELETE /api/applications/:id.', 422);
+  }
+
+  if (application.isTerminal()) {
+    throw new AppError(`Lamaran berstatus ${application.status} sudah final dan tidak dapat ditarik.`, 422);
+  }
+
+  const fromStatus = application.status;
+  const note =
+    (typeof req.body?.note === 'string' && req.body.note.trim()) ||
+    'Lamaran ditarik kembali oleh Student.';
+
+  await sequelize.transaction(async (transaction) => {
+    await application.update({ status: Application.STATUSES.WITHDRAWN }, { transaction });
+
+    if (application.interview && application.interview.status === Interview.STATUSES.SCHEDULED) {
+      await application.interview.update({ status: Interview.STATUSES.CANCELLED }, { transaction });
+    }
+
+    await ApplicationStatusHistory.create(
+      {
+        application_id: application.id,
+        from_status: fromStatus,
+        to_status: Application.STATUSES.WITHDRAWN,
+        changed_by: req.user.id,
+        note,
+        changed_at: new Date(),
+      },
+      { transaction }
+    );
+  });
+
+  const hydrated = await getHydratedApplication(application.id, true);
+
+  return res.status(200).json({
+    success: true,
+    message: 'Lamaran berhasil ditarik (WITHDRAWN).',
+    data: formatApplication(hydrated, req),
+  });
+});
+
+/**
+ * Perbarui status seleksi lamaran sesuai state machine (Recruiter pemilik lowongan).
+ * PATCH /api/applications/:id/status
+ */
+const updateStatus = asyncHandler(async (req, res) => {
+  const application = await Application.findByPk(req.params.id, {
+    include: [{ model: Vacancy, as: 'vacancy' }],
+  });
+
+  if (!application) {
+    throw new AppError('Lamaran tidak ditemukan.', 404);
+  }
+
+  const company = await Company.findOne({ where: { recruiter_id: req.user.id } });
+  if (!company || application.vacancy?.company_id !== company.id) {
+    throw new AppError('Anda tidak berwenang mengubah status lamaran milik perusahaan lain.', 403);
+  }
+
+  if (application.status === Application.STATUSES.DRAFT) {
+    throw new AppError('Lamaran berstatus DRAFT belum dikirim oleh Student.', 422);
+  }
+
+  const targetStatus = req.body.status;
+  const allowedTargets = ALLOWED_RECRUITER_TRANSITIONS[application.status] || [];
+
+  if (!allowedTargets.includes(targetStatus)) {
+    throw new AppError(
+      `Transisi status dari ${application.status} ke ${targetStatus} tidak diizinkan.`,
+      422,
+      {
+        status: [
+          allowedTargets.length
+            ? `Status tujuan yang valid dari ${application.status}: ${allowedTargets.join(', ')}.`
+            : `Status ${application.status} sudah bersifat final (terminal).`,
+        ],
+      }
+    );
+  }
+
+  const fromStatus = application.status;
+  const note =
+    (typeof req.body.note === 'string' && req.body.note.trim()) ||
+    `Status diperbarui oleh Recruiter ke ${targetStatus}.`;
+
+  await sequelize.transaction(async (transaction) => {
+    await application.update({ status: targetStatus }, { transaction });
+
+    await ApplicationStatusHistory.create(
+      {
+        application_id: application.id,
+        from_status: fromStatus,
+        to_status: targetStatus,
+        changed_by: req.user.id,
+        note,
+        changed_at: new Date(),
+      },
+      { transaction }
+    );
+  });
+
+  const hydrated = await getHydratedApplication(application.id, true);
+
+  return res.status(200).json({
+    success: true,
+    message: `Status lamaran berhasil diperbarui menjadi ${targetStatus}.`,
+    data: formatApplication(hydrated, req),
+  });
+});
+
+/**
+ * Riwayat kronologis audit trail perubahan status lamaran.
+ * GET /api/applications/:id/histories
+ */
+const histories = asyncHandler(async (req, res) => {
+  const application = await Application.findByPk(req.params.id, {
+    include: [{ model: Vacancy, as: 'vacancy' }],
+  });
+
+  if (!application) {
+    throw new AppError('Lamaran tidak ditemukan.', 404);
+  }
+
+  if (req.user.isStudent()) {
+    if (application.student_id !== req.user.id) {
+      throw new AppError('Anda tidak berwenang melihat riwayat lamaran milik Student lain.', 403);
+    }
+  } else {
+    const company = await Company.findOne({ where: { recruiter_id: req.user.id } });
+    if (!company || application.vacancy?.company_id !== company.id) {
+      throw new AppError('Anda tidak berwenang melihat riwayat lamaran milik perusahaan lain.', 403);
+    }
+    if (application.status === Application.STATUSES.DRAFT) {
+      throw new AppError('Lamaran berstatus DRAFT belum dikirim oleh Student.', 404);
+    }
+  }
+
+  const rows = await ApplicationStatusHistory.findAll({
+    where: { application_id: application.id },
+    include: [{ model: User, as: 'actor', attributes: ['id', 'name', 'role'] }],
+    order: [['changed_at', 'ASC']],
+  });
+
+  const data = rows.map((h) => ({
+    id: h.id,
+    application_id: h.application_id,
+    from_status: h.from_status,
+    to_status: h.to_status,
+    changed_by: h.changed_by,
+    actor: h.actor ? { id: h.actor.id, name: h.actor.name, role: h.actor.role } : null,
+    note: h.note,
+    changed_at: h.changed_at,
+  }));
+
+  return res.status(200).json({
+    success: true,
+    data,
+  });
+});
+
 module.exports = {
   index,
   show,
   store,
   update,
   destroy,
+  submit,
+  withdraw,
+  updateStatus,
+  histories,
   formatApplication,
   getHydratedApplication,
 };
