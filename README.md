@@ -14,8 +14,8 @@
 | **Mata Kuliah** | Pengembangan Web Service (`PWS-TI503-20261`) — Final Project 2026 |
 | **Repositori GitHub** | [FawwazDzul/0122_ApplyTrack_PWS](https://github.com/FawwazDzul/0122_ApplyTrack_PWS) |
 | **URL Deployment (Vercel)** | *(Akan diperbarui pada Fase 6)* |
-| **Swagger UI** | `/api-docs` *(Dijadwalkan pada Fase 5)* |
-| **Web Chatbot UI (ApplyBot)** | `/chat` *(Dijadwalkan pada Fase 5)* |
+| **Swagger UI** | `/api-docs` (OpenAPI 3.0 + Bearer Auth) |
+| **Web Chatbot UI (ApplyBot)** | `/chat` (Gemini API + Database Fallback) |
 
 ---
 
@@ -108,7 +108,10 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 
 | Metode | Endpoint | Autentikasi | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/` | Publik | Ringkasan informasi ApplyTrack REST API |
+| `GET` | `/` | Publik | Portal Landing Page ApplyTrack API + live status `/api/health` |
+| `GET` | `/chat` | Publik / Optional Bearer | Tampilan Web Chatbot UI **ApplyBot** responsif (mode tamu & mode personal) |
+| `GET` | `/api-docs` | Publik | Dokumentasi interaktif **Swagger UI (OpenAPI 3.0)** + tombol Authorize Bearer |
+| `GET` | `/api-docs.json` | Publik | Spesifikasi mentah OpenAPI 3.0 JSON |
 | `GET` | `/api/health` | Publik | Cek status server, uptime, dan konektivitas PostgreSQL (Sequelize) |
 | `POST` | `/api/register` | Publik | Registrasi akun `STUDENT` (`bcryptjs`, menolak injeksi `role`) |
 | `POST` | `/api/login` | Publik | Login `STUDENT`/`RECRUITER` → `access_token` (30m) + `refresh_token` (7h) |
@@ -126,6 +129,8 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | `GET / POST / PUT` | `/api/applications/:id/review` | `Bearer` (Tulis: `RECRUITER`) | Ulasan & penilaian (`cv_rating`, `skill_rating`, `portfolio_rating`, `comment`) |
 | `GET / POST / PUT / DELETE` | `/api/interviews` | `Bearer` (Tulis: `RECRUITER`) | **CRUDS #5** Jadwal wawancara + search/filter (`q`, `status`, `from`, `to`) |
 | `GET` | `/api/dashboard` | `Bearer` (Role-scoped) | Ringkasan statistik, wawancara mendatang, & rekomendasi top 3 lowongan |
+| `POST` | `/api/chat` | Publik / Optional `Bearer` | Asisten **ApplyBot** berbasis Gemini API + konteks PostgreSQL & DB fallback |
+| `GET / DELETE` | `/api/chat/history` | `Bearer` | Lihat & bersihkan riwayat percakapan ApplyBot milik akun yang login |
 
 ---
 
@@ -138,8 +143,8 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | **Fase 3** | Commit 8–11 | Modul Auth (`bcrypt`, JWT Access + Refresh Token rotation & revocation) + Middleware `authenticate` & `authorize` (RBAC) | **Selesai** |
 | **Fase 4A** | Commit 12–16 | Profile, Company, **CRUDS #1** Student Skills, **CRUDS #2** Vacancies + Non-AI Skill Matching, **CRUDS #3** Documents PDF + Supabase Storage | **Selesai** |
 | **Fase 4B** | Commit 17–21 | **CRUDS #4** Applications + Status History + Reviews, **CRUDS #5** Interviews, & Dashboard | **Selesai** |
-| **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | Berikutnya |
-| **Fase 6** | Commit 26–28+ | Konfigurasi Vercel (`vercel.json`), pengujian online Swagger UI & Chatbot UI, finalisasi `README.md` | Terjadwal |
+| **Fase 5** | Commit 22–25 | Centralized Error Handling, ApplyBot Chatbot API & Web UI (`/chat`), serta Swagger UI (`/api-docs`) | **Selesai** |
+| **Fase 6** | Commit 26–28+ | Konfigurasi Vercel (`vercel.json`), pengujian online Swagger UI & Chatbot UI, finalisasi `README.md` | Berikutnya |
 
 ### Detail Log Fase 1
 - **Commit 1:** Inisialisasi `package.json`, dependensi inti, struktur folder Modular MVC, `.gitignore` (mengabaikan `_ref_old_backend/` dan `.env`), serta `.env.example`.
@@ -171,3 +176,9 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 - **Commit 19:** Implementasi modul ulasan & rating Recruiter (`/api/applications/:id/review`).
 - **Commit 20:** Implementasi **CRUDS #5 Interviews** (`/api/interviews` + promosi otomatis lamaran ke status `INTERVIEW`).
 - **Commit 21:** Implementasi Dashboard ringkasan Student & Recruiter (`/api/dashboard`), integrasi seluruh route Fase 4B di `src/app.js`, dan pembaruan `README.md`.
+
+### Detail Log Fase 5
+- **Commit 22:** Implementasi Centralized Error Handling (`src/middlewares/error.middleware.js`) untuk `AppError`, error Sequelize, Multer, JSON syntax, dan JWT.
+- **Commit 23:** Implementasi backend **ApplyBot Chatbot** (`POST /api/chat`, `GET/DELETE /api/chat/history`) dengan Google Gemini (`gemini-3.5-flash-lite`) + konteks data PostgreSQL + *database-driven fallback*.
+- **Commit 24:** Pembangunan Portal API (`/`) dan tampilan Web Chatbot UI (`/chat`) dengan gaya editorial modern (`ui-ux-pro-max`), dukungan mode tamu + login JWT, dan ikon SVG aksesibel.
+- **Commit 25:** Integrasi **Swagger UI (`/api-docs`)** dan `/api-docs.json` lengkap untuk seluruh endpoint + tombol Authorize Bearer Token + pembaruan `README.md`.
