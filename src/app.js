@@ -12,6 +12,7 @@ const documentRoutes = require('./routes/document.routes');
 const applicationRoutes = require('./routes/application.routes');
 const interviewRoutes = require('./routes/interview.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
+const chatRoutes = require('./routes/chat.routes');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
@@ -54,6 +55,7 @@ app.use('/api', documentRoutes);
 app.use('/api', applicationRoutes);
 app.use('/api', interviewRoutes);
 app.use('/api', dashboardRoutes);
+app.use('/api', chatRoutes);
 
 // Centralized 404 & Error Handling
 app.use(notFoundHandler);
