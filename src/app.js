@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -17,8 +18,13 @@ const { notFoundHandler, errorHandler } = require('./middlewares/error.middlewar
 
 const app = express();
 
-// Security & HTTP middlewares
-app.use(helmet());
+// Security & HTTP middlewares (allow Google Fonts & Swagger UI CDN assets)
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+  })
+);
 app.use(
   cors({
     origin: env.corsOrigin === '*' ? true : env.corsOrigin.split(',').map((item) => item.trim()),
@@ -32,17 +38,16 @@ if (env.nodeEnv !== 'test') {
   app.use(morgan(env.isProduction ? 'combined' : 'dev'));
 }
 
-// Root API summary (will be upgraded to interactive landing page + Chatbot UI link in Phase 5)
+const publicDir = path.join(__dirname, '..', 'public');
+app.use(express.static(publicDir));
+
+// Portal Landing Page & ApplyBot Chatbot Web UI
 app.get('/', (req, res) => {
-  return res.status(200).json({
-    app: 'ApplyTrack REST API (PWS 2026)',
-    description: 'Backend manajemen dan pelacakan lamaran magang mahasiswa berbasis Express.js, PostgreSQL (Supabase), dan Sequelize ORM.',
-    endpoints: {
-      health: '/api/health',
-      docs: '/api-docs (planned in Phase 5)',
-      chatbot_ui: '/chat (planned in Phase 5)',
-    },
-  });
+  return res.sendFile(path.join(publicDir, 'index.html'));
+});
+
+app.get('/chat', (req, res) => {
+  return res.sendFile(path.join(publicDir, 'chat', 'index.html'));
 });
 
 // API Routes
