@@ -4,16 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ApplyBot — Asisten Karier &amp; Magang ApplyTrack</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230F294A'/%3E%3Cpath d='M25 20a2 2 0 0 1-2 2H14l-4 3V11a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2z' fill='none' stroke='%2322D3EE' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/chat/styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Sidebar Context & Auth -->
-    <aside id="sidebar" class="sidebar" aria-label="Panel Kontrol ApplyBot">
-      <div class="sidebar-top">
+    <!-- Compact Focused Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi dan Kontrol ApplyBot">
+      <div class="sidebar-head">
         <a href="/" class="brand">
           <span class="brand-mark" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -33,32 +34,74 @@
         </button>
       </div>
 
-      <!-- Account / Personalization Box -->
-      <section class="panel-box" aria-labelledby="auth-heading">
-        <div class="panel-head">
-          <h2 id="auth-heading">Mode Sesi</h2>
+      <button id="new-chat-sidebar-btn" type="button" class="btn btn-primary btn-full">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Percakapan Baru
+      </button>
+
+      <!-- Navigation with Active State -->
+      <nav class="side-nav" aria-label="Halaman ApplyTrack">
+        <div class="side-section-label">Navigasi</div>
+        <a href="/chat" class="side-nav-item active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          ApplyBot Chat
+        </a>
+        <a href="/api-docs" class="side-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          Swagger UI (/api-docs)
+        </a>
+        <a href="/" class="side-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          Portal API (/)
+        </a>
+      </nav>
+
+      <!-- Live System Context Widget -->
+      <section class="status-card" aria-label="Status Backend">
+        <div class="status-card-head">
+          <span class="side-section-label" style="margin:0;">Status Layanan</span>
+          <span id="health-dot" class="status-indicator" aria-hidden="true"></span>
+        </div>
+        <div class="status-row">
+          <span>Database</span>
+          <strong id="sidebar-db-status">Memeriksa...</strong>
+        </div>
+        <div class="status-row">
+          <span>AI Engine</span>
+          <strong id="sidebar-engine-status">Gemini 3.5 Lite</strong>
+        </div>
+      </section>
+
+      <!-- Compact Account Box (at bottom of sidebar) -->
+      <section class="account-box" aria-labelledby="account-heading">
+        <div class="account-head">
+          <span id="account-heading" class="side-section-label" style="margin:0;">Mode Akses</span>
           <span id="session-badge" class="badge badge-neutral">Tamu</span>
         </div>
 
         <div id="guest-panel">
-          <p class="panel-note">
-            Masuk dengan akun ApplyTrack agar ApplyBot dapat membaca skill, status lamaran, dan jadwal wawancaramu.
+          <p class="account-note">
+            Masuk akun ApplyTrack agar ApplyBot membaca skill, lamaran, dan jadwal wawancaramu.
           </p>
-          <form id="login-form" class="login-form" novalidate>
-            <label class="field-label" for="login-email">Email</label>
-            <input id="login-email" type="email" autocomplete="username" placeholder="student@applytrack.test" required />
-
-            <label class="field-label" for="login-password">Kata Sandi</label>
-            <input id="login-password" type="password" autocomplete="current-password" placeholder="password123" required />
-
-            <div id="login-error" class="inline-error" role="alert" hidden></div>
-
-            <button id="login-submit" type="submit" class="btn btn-primary btn-full">Masuk Mode Personal</button>
-          </form>
-          <div class="demo-row">
-            <button id="fill-student-btn" type="button" class="chip-small">Isi Demo Student</button>
-            <button id="fill-recruiter-btn" type="button" class="chip-small">Isi Demo Recruiter</button>
-          </div>
+          <button id="open-login-modal-btn" type="button" class="btn btn-cyan btn-full btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            Masuk Mode Personal
+          </button>
         </div>
 
         <div id="user-panel" hidden>
@@ -70,38 +113,12 @@
             </div>
           </div>
           <div class="user-actions">
-            <button id="load-history-btn" type="button" class="btn btn-ghost btn-sm">Muat Riwayat</button>
-            <button id="clear-history-btn" type="button" class="btn btn-ghost btn-sm">Hapus Riwayat</button>
+            <button id="load-history-btn" type="button" class="btn btn-ghost btn-xs">Muat Riwayat</button>
+            <button id="clear-history-btn" type="button" class="btn btn-ghost btn-xs">Bersihkan</button>
           </div>
-          <button id="logout-btn" type="button" class="btn btn-danger-outline btn-full btn-sm">Keluar Sesi</button>
+          <button id="logout-btn" type="button" class="btn btn-danger-outline btn-full btn-xs">Keluar Sesi</button>
         </div>
       </section>
-
-      <!-- Quick Prompts -->
-      <section class="panel-box" aria-labelledby="prompts-heading">
-        <div class="panel-head">
-          <h2 id="prompts-heading">Topik Cepat</h2>
-        </div>
-        <div id="prompt-list" class="prompt-list"></div>
-      </section>
-
-      <!-- Footer Links -->
-      <nav class="sidebar-links" aria-label="Tautan layanan">
-        <a href="/api-docs" class="side-link">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-          </svg>
-          Swagger UI (/api-docs)
-        </a>
-        <a href="/" class="side-link">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-          </svg>
-          Portal API (/)
-        </a>
-      </nav>
     </aside>
 
     <div id="sidebar-scrim" class="scrim" hidden></div>
@@ -110,7 +127,7 @@
     <main class="chat-main">
       <header class="chat-header">
         <div class="chat-header-left">
-          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Buka panel kontrol">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Buka menu navigasi">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="3" y1="12" x2="21" y2="12"></line>
               <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -121,27 +138,47 @@
             <h1 class="chat-title">ApplyBot Career Assistant</h1>
             <div class="chat-subtitle">
               <span class="live-dot" aria-hidden="true"></span>
-              <span id="provider-label">Terhubung ke ApplyTrack API</span>
+              <span id="provider-label">Terhubung ke ApplyTrack REST API &amp; Supabase</span>
             </div>
           </div>
         </div>
         <div class="chat-header-actions">
-          <button id="reset-chat-btn" type="button" class="btn btn-ghost btn-sm">Percakapan Baru</button>
+          <button id="header-login-btn" type="button" class="btn btn-ghost btn-sm">Masuk Akun</button>
+          <button id="reset-chat-btn" type="button" class="btn btn-ghost btn-sm">Reset Chat</button>
         </div>
       </header>
 
-      <section id="messages-container" class="messages" aria-live="polite" aria-label="Riwayat percakapan">
-        <!-- Rendered dynamically by app.js -->
-      </section>
+      <!-- Scrollable Conversation Stage -->
+      <div id="chat-scroll-area" class="chat-scroll-area">
+        <!-- Rich Empty State Welcome Stage (Guided Actions, No Blank Void!) -->
+        <section id="welcome-stage" class="welcome-stage" aria-label="Mulai percakapan dengan ApplyBot">
+          <div class="welcome-badge">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="welcome-mode-label">Mode Tamu · Data Lowongan Real-Time</span>
+          </div>
+          <h2 id="welcome-heading" class="welcome-heading">Mau cari magang atau cek kesiapan lamaranmu?</h2>
+          <p id="welcome-sub" class="welcome-sub">
+            ApplyBot membaca katalog lowongan aktif di PostgreSQL Supabase secara langsung. Pilih topik di bawah atau ketik pertanyaanmu sendiri.
+          </p>
 
+          <div id="starter-grid" class="starter-grid"></div>
+        </section>
+
+        <!-- Active Conversation Stream -->
+        <section id="messages-container" class="messages" aria-live="polite" aria-label="Riwayat percakapan" hidden></section>
+      </div>
+
+      <!-- Sticky Composer with Follow-up Suggestions -->
       <footer class="composer-wrap">
+        <div id="followup-bar" class="followup-bar" hidden></div>
+
         <form id="chat-form" class="composer" novalidate>
           <label for="chat-input" class="sr-only">Tulis pertanyaan untuk ApplyBot</label>
           <textarea
             id="chat-input"
             rows="1"
             maxlength="2000"
-            placeholder="Tanyakan lowongan magang, skill matching, tips CV PDF, atau status lamaran..."
+            placeholder="Tanyakan lowongan, kecocokan skill, atau tips CV..."
             required
           ></textarea>
           <button id="send-btn" type="submit" class="send-btn" aria-label="Kirim pesan">
@@ -152,11 +189,54 @@
           </button>
         </form>
         <div class="composer-hint">
-          <span>Enter untuk kirim · Shift + Enter untuk baris baru</span>
+          <span>Enter untuk kirim · Shift + Enter baris baru</span>
           <span id="char-count">0 / 2000</span>
         </div>
       </footer>
     </main>
+  </div>
+
+  <!-- Accessible Login Modal -->
+  <div id="login-modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-title">Masuk Mode Personal</h2>
+          <p>Hubungkan sesi JWT agar ApplyBot membaca profil, skill, dan lamaranmu.</p>
+        </div>
+        <button id="close-login-modal-btn" type="button" class="icon-btn" aria-label="Tutup dialog masuk">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="login-form" class="login-form" novalidate>
+        <label class="field-label" for="login-email">Email Akun</label>
+        <input id="login-email" type="email" autocomplete="username" placeholder="student@applytrack.test" required />
+
+        <label class="field-label" for="login-password">Kata Sandi</label>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="password123" required />
+
+        <div id="login-error" class="inline-error" role="alert" hidden></div>
+
+        <button id="login-submit" type="submit" class="btn btn-primary btn-full">Masuk dengan JWT</button>
+      </form>
+
+      <div class="modal-divider"><span>Isi cepat akun demo (kata sandi: password123)</span></div>
+
+      <div class="demo-row">
+        <button id="fill-student-btn" type="button" class="chip-demo">
+          <strong>Student Demo</strong>
+          <span>student@applytrack.test</span>
+        </button>
+        <button id="fill-recruiter-btn" type="button" class="chip-demo">
+          <strong>Recruiter Demo</strong>
+          <span>recruiter@applytrack.test</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <script src="/chat/app.js"></script>

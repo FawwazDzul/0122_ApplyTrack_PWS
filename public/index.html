@@ -3,39 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApplyTrack API Portal — PWS 2026</title>
+  <title>ApplyTrack — REST API Portal &amp; ApplyBot (PWS 2026)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230F294A'/%3E%3Crect x='9' y='10' width='18' height='16' rx='2' fill='none' stroke='%2322D3EE' stroke-width='2.2'/%3E%3Cpath d='M13 16h10M13 20h6' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-canvas: #F7F8FA;
+      --bg-canvas: #F5F7FA;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #EFF3F8;
-      --text-primary: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
+      --bg-subtle: #EDF1F6;
+      --ink-primary: #0B1324;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
       --border-hairline: #E2E8F0;
       --border-strong: #CBD5E1;
       --brand-navy: #0F294A;
       --brand-navy-hover: #173B69;
-      --brand-teal: #0D9488;
-      --brand-teal-soft: #E6F7F5;
-      --status-ok: #15803D;
-      --status-ok-bg: #DCFCE7;
-      --status-warn: #B45309;
-      --status-warn-bg: #FEF3C7;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --brand-cyan: #0E7490;
+      --brand-cyan-hover: #155E75;
+      --brand-cyan-soft: #E0F7FA;
+      --live-green: #15803D;
+      --live-green-bg: #DCFCE7;
+      --warn-amber: #B45309;
+      --warn-amber-bg: #FEF3C7;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px rgba(11, 19, 36, 0.05);
+      --shadow-md: 0 2px 6px rgba(11, 19, 36, 0.04), 0 12px 28px -8px rgba(11, 19, 36, 0.09);
+      --shadow-lg: 0 4px 12px rgba(11, 19, 36, 0.05), 0 20px 44px -12px rgba(11, 19, 36, 0.12);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    html, body { overflow-x: hidden; }
 
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Work Sans', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-canvas);
-      color: var(--text-primary);
+      background-image: radial-gradient(rgba(15, 41, 74, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink-primary);
       line-height: 1.6;
       min-height: 100vh;
       display: flex;
@@ -43,27 +53,31 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    a, button { cursor: pointer; }
+    h1, h2, h3, .brand-name, .metric-val {
+      font-family: 'Outfit', system-ui, sans-serif;
+    }
+
+    a, button { cursor: pointer; font-family: inherit; }
     a:focus-visible, button:focus-visible {
-      outline: 2px solid var(--brand-teal);
+      outline: 2px solid var(--brand-cyan);
       outline-offset: 2px;
     }
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Top Header */
+    /* Sticky Topbar */
     .topbar {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-hairline);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
     .topbar-inner {
@@ -77,42 +91,59 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       text-decoration: none;
-      color: var(--text-primary);
+      color: var(--ink-primary);
     }
 
     .brand-mark {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: var(--brand-navy);
+      background: linear-gradient(135deg, #0F294A 0%, #0E7490 100%);
       color: #FFFFFF;
       display: grid;
       place-items: center;
+      box-shadow: 0 2px 8px rgba(14, 116, 144, 0.28);
       flex-shrink: 0;
     }
 
     .brand-name {
-      font-weight: 800;
-      font-size: 1.05rem;
+      font-weight: 700;
+      font-size: 1.12rem;
       letter-spacing: -0.02em;
     }
 
     .brand-tag {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      color: var(--brand-teal);
-      background: var(--brand-teal-soft);
-      padding: 2px 8px;
+      color: var(--brand-cyan);
+      background: var(--brand-cyan-soft);
+      padding: 3px 8px;
       border-radius: 999px;
     }
 
-    .nav-actions {
+    .nav-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .nav-link:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+    .nav-link.active {
+      color: var(--brand-navy);
+      background: var(--bg-subtle);
+      box-shadow: inset 0 -2px 0 var(--brand-cyan);
     }
 
     .btn {
@@ -120,53 +151,63 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 40px;
-      padding: 0 16px;
+      min-height: 42px;
+      padding: 0 18px;
       border-radius: 10px;
       font-weight: 600;
       font-size: 0.9rem;
       text-decoration: none;
       border: 1px solid transparent;
-      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+      transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
     }
 
     .btn-primary {
       background: var(--brand-navy);
       color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(15, 41, 74, 0.22);
     }
-    .btn-primary:hover { background: var(--brand-navy-hover); }
+    .btn-primary:hover {
+      background: var(--brand-navy-hover);
+      box-shadow: 0 4px 14px rgba(15, 41, 74, 0.3);
+    }
 
-    .btn-accent {
-      background: var(--brand-teal);
+    .btn-cyan {
+      background: var(--brand-cyan);
       color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(14, 116, 144, 0.24);
     }
-    .btn-accent:hover { background: #0F766E; }
+    .btn-cyan:hover { background: var(--brand-cyan-hover); }
 
-    .btn-ghost {
+    .btn-outline {
       background: var(--bg-surface);
-      color: var(--text-primary);
+      color: var(--ink-primary);
       border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
     }
-    .btn-ghost:hover { background: var(--bg-subtle); }
+    .btn-outline:hover { background: var(--bg-subtle); border-color: #94A3B8; }
 
-    /* Hero */
+    /* Hero Section */
     .hero {
-      padding: 56px 0 40px;
+      padding: 52px 0 36px;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 32px;
-      align-items: start;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: center;
     }
 
-    .eyebrow {
+    .hero-grid > * { min-width: 0; }
+
+    .status-banner {
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
+      max-width: 100%;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--brand-navy);
       background: var(--bg-surface);
@@ -174,28 +215,34 @@
       padding: 6px 12px;
       border-radius: 999px;
       margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .eyebrow-dot {
+    .pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--brand-teal);
+      background: #16A34A;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
     }
 
     h1 {
-      font-size: clamp(2rem, 3.8vw, 2.85rem);
+      font-size: clamp(2.15rem, 4vw, 3rem);
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.12;
       letter-spacing: -0.03em;
-      color: var(--text-primary);
+      color: var(--ink-primary);
       margin-bottom: 16px;
     }
 
+    .headline-accent {
+      color: var(--brand-cyan);
+    }
+
     .hero-desc {
-      font-size: 1.04rem;
-      color: var(--text-secondary);
-      max-width: 56ch;
+      font-size: 1.03rem;
+      color: var(--ink-secondary);
+      max-width: 54ch;
       margin-bottom: 26px;
     }
 
@@ -203,47 +250,63 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 32px;
+      margin-bottom: 30px;
     }
 
-    .metrics {
+    .kpi-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border-hairline);
+    }
+
+    .kpi-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
     }
 
     .metric-val {
       font-size: 1.35rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--brand-navy);
-      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
 
     .metric-label {
-      font-size: 0.82rem;
-      color: var(--text-muted);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
     }
 
-    /* Live Status Card */
+    /* Interactive Gateway Console Card */
     .console-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
+      box-shadow: var(--shadow-lg);
       overflow: hidden;
     }
 
     .console-head {
       padding: 14px 18px;
-      background: #0F172A;
+      background: #0B1324;
       color: #F8FAFC;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+    }
+
+    .console-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
 
     .pill {
@@ -252,85 +315,177 @@
       gap: 6px;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
       font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .pill-ok { background: var(--live-green-bg); color: var(--live-green); }
+    .pill-warn { background: var(--warn-amber-bg); color: var(--warn-amber); }
+
+    .console-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-hairline);
+      background: #F8FAFC;
+      padding: 0 12px;
+      gap: 4px;
     }
 
-    .pill-ok { background: var(--status-ok-bg); color: var(--status-ok); }
-    .pill-warn { background: var(--status-warn-bg); color: var(--status-warn); }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border-bottom: 2px solid transparent;
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+    .tab-btn:hover { color: var(--ink-primary); }
+    .tab-btn.active {
+      color: var(--brand-cyan);
+      border-bottom-color: var(--brand-cyan);
+    }
 
     .console-body {
-      padding: 18px;
+      padding: 16px 18px;
     }
 
     .endpoint-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .endpoint-item {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
-      background: var(--bg-canvas);
+      background: #F8FAFC;
       border: 1px solid var(--border-hairline);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      transition: border-color 160ms ease;
     }
+    .endpoint-item:hover { border-color: var(--border-strong); }
 
     .method {
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      min-width: 52px;
+      min-width: 54px;
       text-align: center;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
     }
-    .m-get { background: #DBEAFE; color: #1E40AF; }
     .m-post { background: #CCFBF1; color: #0F766E; }
-    .m-crud { background: #E2E8F0; color: #0F172A; }
+    .m-crud { background: #E0F2FE; color: #0369A1; }
+    .m-ai { background: #FEF3C7; color: #92400E; }
 
-    .ep-path { color: var(--text-primary); font-weight: 500; }
-    .ep-note { margin-left: auto; color: var(--text-muted); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.78rem; }
+    .ep-path { color: var(--ink-primary); font-weight: 500; }
+    .ep-note {
+      margin-left: auto;
+      color: var(--ink-muted);
+      font-family: 'Work Sans', sans-serif;
+      font-size: 0.77rem;
+    }
 
-    .health-meta {
-      margin-top: 14px;
-      padding-top: 14px;
+    /* Demo Accounts Tab */
+    .demo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .demo-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--brand-cyan);
+      text-transform: uppercase;
+    }
+
+    .demo-email {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .demo-pass {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .copy-btn:hover { background: var(--bg-subtle); border-color: var(--brand-cyan); }
+
+    .console-foot {
+      padding: 12px 18px;
+      background: #F8FAFC;
       border-top: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
     }
 
-    /* Feature Grid */
+    .console-foot a {
+      color: var(--brand-cyan);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .console-foot a:hover { text-decoration: underline; }
+
+    /* Architecture Bento Section */
     .section {
-      padding: 24px 0 56px;
+      padding: 20px 0 56px;
     }
 
     .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-bottom: 22px;
     }
 
     .section-head h2 {
-      font-size: 1.35rem;
-      font-weight: 800;
+      font-size: 1.45rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 4px;
     }
 
     .section-head p {
-      color: var(--text-secondary);
-      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      font-size: 0.93rem;
     }
 
-    .cards-grid {
+    .bento-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
@@ -340,31 +495,54 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-md);
-      padding: 20px;
-      transition: border-color 180ms ease;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 180ms ease, box-shadow 180ms ease;
     }
-    .card:hover { border-color: var(--border-strong); }
+    .card:hover {
+      border-color: #94A3B8;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
 
     .card-icon {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       background: var(--bg-subtle);
       color: var(--brand-navy);
       display: grid;
       place-items: center;
-      margin-bottom: 14px;
+    }
+
+    .card-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: #F8FAFC;
+      border: 1px solid var(--border-hairline);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
     .card h3 {
-      font-size: 1rem;
+      font-size: 1.04rem;
       font-weight: 700;
       margin-bottom: 6px;
+      color: var(--ink-primary);
     }
 
     .card p {
       font-size: 0.88rem;
-      color: var(--text-secondary);
+      color: var(--ink-secondary);
+      line-height: 1.55;
     }
 
     footer {
@@ -373,26 +551,48 @@
       background: var(--bg-surface);
       padding: 20px 0;
       font-size: 0.84rem;
-      color: var(--text-muted);
+      color: var(--ink-muted);
     }
 
     .footer-inner {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
     }
 
-    @media (max-width: 900px) {
+    .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+    .footer-links a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-links a:hover { color: var(--brand-cyan); }
+
+    @media (max-width: 960px) {
       .hero-grid { grid-template-columns: 1fr; }
-      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
-    @media (max-width: 600px) {
-      .cards-grid { grid-template-columns: 1fr; }
-      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .hero { padding: 28px 0 24px; }
+      .nav-link { display: none; }
       .brand-tag { display: none; }
+      .topbar .btn { padding: 0 12px; font-size: 0.82rem; min-height: 38px; }
+      .status-banner { font-size: 0.66rem; border-radius: 12px; }
+      .hero-cta .btn { flex: 1 1 auto; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .kpi-item { padding: 10px; }
+      .metric-val { font-size: 1.08rem; }
+      .metric-label { font-size: 0.72rem; }
       .ep-note { display: none; }
+      .console-foot { flex-wrap: wrap; gap: 6px; font-size: 0.76rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -405,7 +605,7 @@
     <div class="container topbar-inner">
       <a href="/" class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="16" rx="2"></rect>
             <path d="M8 10h8"></path>
             <path d="M8 14h5"></path>
@@ -414,9 +614,12 @@
         <span class="brand-name">ApplyTrack</span>
         <span class="brand-tag">PWS 2026</span>
       </a>
-      <nav class="nav-actions" aria-label="Navigasi utama">
-        <a href="/api-docs" class="btn btn-ghost">Swagger UI</a>
-        <a href="/chat" class="btn btn-accent">
+
+      <nav class="nav-group" aria-label="Navigasi utama">
+        <a href="/" class="nav-link active" aria-current="page">Portal</a>
+        <a href="/api-docs" class="nav-link">Swagger UI</a>
+        <a href="/api/health" class="nav-link">Health</a>
+        <a href="/chat" class="btn btn-cyan">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
@@ -430,14 +633,17 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            NODE.JS · EXPRESS · POSTGRESQL (SUPABASE) · SEQUELIZE
+          <div class="status-banner">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            EXPRESS.JS · POSTGRESQL SUPABASE · SEQUELIZE ORM
           </div>
-          <h1>ApplyTrack REST API &amp; Asisten Magang ApplyBot</h1>
+          <h1>
+            Backend Manajemen Magang &amp; <span class="headline-accent">Asisten ApplyBot</span>
+          </h1>
           <p class="hero-desc">
-            Layanan web terintegrasi untuk manajemen dan pelacakan lamaran magang mahasiswa. Dilengkapi autentikasi JWT Access/Refresh Token, otorisasi RBAC, 5 modul CRUDS lengkap, penyimpanan PDF privat, dokumentasi OpenAPI 3.0, dan asisten interaktif ApplyBot.
+            REST API terstruktur dengan autentikasi JWT Access/Refresh Token, kontrol akses peran (Student &amp; Recruiter), 5 modul CRUDS lengkap, penyimpanan PDF privat, dokumentasi OpenAPI 3.0, dan asisten karier berbasis Gemini.
           </p>
+
           <div class="hero-cta">
             <a href="/chat" class="btn btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -445,41 +651,52 @@
               </svg>
               Coba Chatbot ApplyBot
             </a>
-            <a href="/api-docs" class="btn btn-ghost">
+            <a href="/api-docs" class="btn btn-outline">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
                 <line x1="16" y1="13" x2="8" y2="13"></line>
                 <line x1="16" y1="17" x2="8" y2="17"></line>
               </svg>
-              Eksplorasi Swagger /api-docs
+              Uji API di Swagger
             </a>
-            <a href="/api/health" class="btn btn-ghost">Health JSON</a>
           </div>
 
-          <div class="metrics">
-            <div>
+          <div class="kpi-strip">
+            <div class="kpi-item">
               <div class="metric-val">13 Tabel</div>
               <div class="metric-label">Relasi 1:1, 1:N, M:N</div>
             </div>
-            <div>
-              <div class="metric-val">5 CRUDS</div>
-              <div class="metric-label">Lengkap Search ILIKE</div>
+            <div class="kpi-item">
+              <div class="metric-val">27 Route</div>
+              <div class="metric-label">5 Modul CRUDS + Auth</div>
             </div>
-            <div>
-              <div class="metric-val">JWT + AI</div>
-              <div class="metric-label">Rotasi Token &amp; Gemini</div>
+            <div class="kpi-item">
+              <div class="metric-val">Live AI</div>
+              <div class="metric-label">Gemini + DB Fallback</div>
             </div>
           </div>
         </div>
 
-        <aside class="console-card" aria-label="Ringkasan Endpoint Aktif">
+        <aside class="console-card" aria-label="Monitor Gateway dan Akun Demo">
           <div class="console-head">
-            <span>API GATEWAY MONITOR</span>
+            <span class="console-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              APPLYTRACK GATEWAY
+            </span>
             <span id="status-pill" class="pill pill-warn">Memeriksa...</span>
           </div>
+
+          <div class="console-tabs" role="tablist">
+            <button id="tab-endpoints" class="tab-btn active" type="button" role="tab" aria-selected="true">Endpoint Inti</button>
+            <button id="tab-demo" class="tab-btn" type="button" role="tab" aria-selected="false">Akun Demo Pengujian</button>
+          </div>
+
           <div class="console-body">
-            <ul class="endpoint-list">
+            <ul id="panel-endpoints" class="endpoint-list" role="tabpanel">
               <li class="endpoint-item">
                 <span class="method m-post">POST</span>
                 <span class="ep-path">/api/login</span>
@@ -493,7 +710,7 @@
               <li class="endpoint-item">
                 <span class="method m-crud">CRUDS</span>
                 <span class="ep-path">/api/vacancies</span>
-                <span class="ep-note">Skill Matching</span>
+                <span class="ep-note">Non-AI Skill Matching</span>
               </li>
               <li class="endpoint-item">
                 <span class="method m-crud">CRUDS</span>
@@ -503,7 +720,7 @@
               <li class="endpoint-item">
                 <span class="method m-crud">CRUDS</span>
                 <span class="ep-path">/api/applications</span>
-                <span class="ep-note">Workflow &amp; Audit</span>
+                <span class="ep-note">State Machine &amp; Audit</span>
               </li>
               <li class="endpoint-item">
                 <span class="method m-crud">CRUDS</span>
@@ -511,15 +728,43 @@
                 <span class="ep-note">Jadwal Wawancara</span>
               </li>
               <li class="endpoint-item">
-                <span class="method m-post">POST</span>
+                <span class="method m-ai">AI CHAT</span>
                 <span class="ep-path">/api/chat</span>
-                <span class="ep-note">ApplyBot AI</span>
+                <span class="ep-note">ApplyBot Gemini</span>
               </li>
             </ul>
-            <div class="health-meta">
-              <span id="db-status-text">PostgreSQL: memeriksa...</span>
-              <a href="/api-docs" style="color: var(--brand-teal); font-weight: 600; text-decoration: none;">Lihat semua →</a>
+
+            <div id="panel-demo" class="demo-list" role="tabpanel" hidden>
+              <div class="demo-card">
+                <div>
+                  <div class="demo-role">STUDENT · 6 SKILL AKTIF</div>
+                  <div class="demo-email">student@applytrack.test</div>
+                  <div class="demo-pass">Kata sandi: password123</div>
+                </div>
+                <button class="copy-btn" type="button" data-copy="student@applytrack.test">Salin Email</button>
+              </div>
+              <div class="demo-card">
+                <div>
+                  <div class="demo-role">RECRUITER · PT NUSANTARA DIGITAL</div>
+                  <div class="demo-email">recruiter@applytrack.test</div>
+                  <div class="demo-pass">Kata sandi: password123</div>
+                </div>
+                <button class="copy-btn" type="button" data-copy="recruiter@applytrack.test">Salin Email</button>
+              </div>
+              <div class="demo-card">
+                <div>
+                  <div class="demo-role">UJI ISOLASI DATA 403</div>
+                  <div class="demo-email">student2@applytrack.test</div>
+                  <div class="demo-pass">Kata sandi: password123</div>
+                </div>
+                <button class="copy-btn" type="button" data-copy="student2@applytrack.test">Salin Email</button>
+              </div>
             </div>
+          </div>
+
+          <div class="console-foot">
+            <span id="db-status-text">PostgreSQL: memeriksa koneksi...</span>
+            <a href="/api-docs">Buka 27 endpoint →</a>
           </div>
         </aside>
       </div>
@@ -528,42 +773,96 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Arsitektur Inti Backend</h2>
-          <p>Dirancang modular (MVC + Service Layer) agar siap produksi pada Vercel Serverless dan Supabase PostgreSQL.</p>
+          <div>
+            <h2>Kapabilitas Arsitektur Backend</h2>
+            <p>Dirancang dengan pola Modular MVC dan Service Layer untuk Vercel Serverless dan Supabase.</p>
+          </div>
         </div>
 
-        <div class="cards-grid">
+        <div class="bento-grid">
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
+            <div class="card-top">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <span class="card-chip">JWT + RBAC</span>
             </div>
-            <h3>Auth JWT &amp; RBAC</h3>
-            <p>Password hashing bcrypt, Access Token 30 menit, Refresh Token rotasi sekali pakai dengan deteksi reuse, serta pemisahan peran STUDENT &amp; RECRUITER.</p>
+            <h3>Keamanan &amp; Rotasi Token</h3>
+            <p>Hashing bcrypt, Access Token 30 menit, Refresh Token sekali pakai dengan deteksi reuse di PostgreSQL, dan middleware peran Student/Recruiter.</p>
           </article>
 
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-              </svg>
+            <div class="card-top">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                  <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                </svg>
+              </div>
+              <span class="card-chip">13 MODEL 3NF</span>
             </div>
-            <h3>13 Model Sequelize 3NF</h3>
-            <p>Relasi lengkap 1:1 (Recruiter-Company, Application-Interview/Review), 1:N (audit trail status), hingga M:N (Student/Vacancy-Skills).</p>
+            <h3>Skema Relasional Sequelize</h3>
+            <p>Mendukung relasi 1:1 (Recruiter-Company, Application-Interview/Review), 1:N (audit trail perubahan status), hingga M:N (katalog skill).</p>
           </article>
 
           <article class="card">
-            <div class="card-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-              </svg>
+            <div class="card-top">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <path d="M9 15l2 2 4-4"></path>
+                </svg>
+              </div>
+              <span class="card-chip">PRIVATE PDF</span>
             </div>
-            <h3>ApplyBot Hybrid AI</h3>
-            <p>Mengonsumsi Google Gemini API berbasis konteks data aktual PostgreSQL, dengan fallback database deterministik agar demo tetap stabil.</p>
+            <h3>Storage Privat &amp; Snapshot</h3>
+            <p>Validasi MIME, magic bytes %PDF-, batas 10 MB melalui Multer ke Supabase Storage privat, serta arsip otomatis untuk dokumen lamaran terkirim.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+              </div>
+              <span class="card-chip">NON-AI MATCH</span>
+            </div>
+            <h3>Skill Matching Deterministik</h3>
+            <p>Menghitung persentase kecocokan skill Student terhadap lowongan aktif secara akurat berbasis ID katalog, termasuk fallback untuk lowongan umum.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </div>
+              <span class="card-chip">APPLYBOT AI</span>
+            </div>
+            <h3>Chatbot Kontekstual Gemini</h3>
+            <p>Mengonsumsi Google Gemini API berbasis data lowongan dan status lamaran aktual di PostgreSQL, lengkap dengan fallback otomatis.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+              </div>
+              <span class="card-chip">OPENAPI 3.0</span>
+            </div>
+            <h3>Swagger UI &amp; Vercel Ready</h3>
+            <p>Seluruh 27 endpoint terdokumentasi di /api-docs dengan tombol Authorize Bearer Token dan konfigurasi serverless siap produksi.</p>
           </article>
         </div>
       </div>
@@ -572,12 +871,17 @@
 
   <footer>
     <div class="container footer-inner">
-      <span><strong>ApplyTrack PWS 2026</strong> — Muhammad Fawwaz Naufal Dzulfikar (20240140122)</span>
-      <span>Teknologi Informasi · Universitas Muhammadiyah Yogyakarta</span>
+      <span><strong>ApplyTrack PWS 2026</strong> · Muhammad Fawwaz Naufal Dzulfikar (20240140122) · TI UMY</span>
+      <div class="footer-links">
+        <a href="/chat">ApplyBot UI</a>
+        <a href="/api-docs">Swagger UI</a>
+        <a href="https://github.com/FawwazDzul/0122_ApplyTrack_PWS" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
     </div>
   </footer>
 
   <script>
+    // Live Health Check
     (async () => {
       const pill = document.getElementById('status-pill');
       const dbText = document.getElementById('db-status-text');
@@ -588,13 +892,49 @@
           pill.textContent = 'API ONLINE';
           pill.className = 'pill pill-ok';
           const dbStatus = data.database?.status || 'unknown';
-          dbText.textContent = `PostgreSQL: ${dbStatus === 'connected' ? 'Terhubung (Supabase)' : dbStatus}`;
+          dbText.textContent = dbStatus === 'connected'
+            ? 'PostgreSQL: Terhubung (Supabase ap-southeast-1)'
+            : `PostgreSQL: ${dbStatus}`;
         }
       } catch {
         pill.textContent = 'OFFLINE';
         dbText.textContent = 'PostgreSQL: tidak dapat dihubungi';
       }
     })();
+
+    // Console Tabs
+    const tabEndpoints = document.getElementById('tab-endpoints');
+    const tabDemo = document.getElementById('tab-demo');
+    const panelEndpoints = document.getElementById('panel-endpoints');
+    const panelDemo = document.getElementById('panel-demo');
+
+    const switchTab = (mode) => {
+      const isEp = mode === 'endpoints';
+      tabEndpoints.classList.toggle('active', isEp);
+      tabDemo.classList.toggle('active', !isEp);
+      tabEndpoints.setAttribute('aria-selected', String(isEp));
+      tabDemo.setAttribute('aria-selected', String(!isEp));
+      panelEndpoints.hidden = !isEp;
+      panelDemo.hidden = isEp;
+    };
+
+    tabEndpoints.addEventListener('click', () => switchTab('endpoints'));
+    tabDemo.addEventListener('click', () => switchTab('demo'));
+
+    // One-click Copy Demo Email
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy');
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = btn.textContent;
+          btn.textContent = 'Tersalin';
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        } catch {
+          // ignore
+        }
+      });
+    });
   </script>
 </body>
 </html>

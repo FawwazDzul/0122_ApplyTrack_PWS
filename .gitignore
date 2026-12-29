@@ -23,6 +23,7 @@ coverage/
 
 # Deployment & tooling
 .vercel/
+.agent/
 .vscode/
 .idea/
 
