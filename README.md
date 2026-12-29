@@ -177,7 +177,7 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 | **Fase 6** | Commit 26–28 | Konfigurasi Vercel (`vercel.json` + `api/index.js`), migrasi & seed Supabase (`applytrack-pws`), smoke test E2E, dan finalisasi `README.md` | **Selesai** |
 
 ### Detail Log Fase 1
-- **Commit 1:** Inisialisasi `package.json`, dependensi inti, struktur folder Modular MVC, `.gitignore` (mengabaikan `_ref_old_backend/` dan `.env`), serta `.env.example`.
+- **Commit 1:** Inisialisasi `package.json`, dependensi inti, struktur folder Modular MVC, `.gitignore` (mengabaikan `node_modules/` dan `.env`), serta `.env.example`.
 - **Commit 2:** Pembuatan `src/config/env.js`, `src/config/database.js` (Sequelize + `pg` siap Supabase SSL & Vercel), `src/routes/health.routes.js`, `src/app.js`, dan `src/server.js`.
 - **Commit 3:** Penyusunan dokumentasi awal `README.md` lengkap dengan panduan setup dan tabel progres berkala.
 
@@ -210,7 +210,7 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 ### Detail Log Fase 5
 - **Commit 22:** Implementasi Centralized Error Handling (`src/middlewares/error.middleware.js`) untuk `AppError`, error Sequelize, Multer, JSON syntax, dan JWT.
 - **Commit 23:** Implementasi backend **ApplyBot Chatbot** (`POST /api/chat`, `GET/DELETE /api/chat/history`) dengan Google Gemini (`gemini-3.5-flash-lite`) + konteks data PostgreSQL + *database-driven fallback*.
-- **Commit 24:** Pembangunan Portal API (`/`) dan tampilan Web Chatbot UI (`/chat`) dengan gaya editorial modern (`ui-ux-pro-max`), dukungan mode tamu + login JWT, dan ikon SVG aksesibel.
+- **Commit 24:** Pembangunan Portal API (`/`) dan tampilan Web Chatbot UI (`/chat`) dengan gaya editorial modern, dukungan mode tamu + login JWT, dan ikon SVG aksesibel.
 - **Commit 25:** Integrasi **Swagger UI (`/api-docs`)** dan `/api-docs.json` lengkap untuk seluruh endpoint + tombol Authorize Bearer Token + pembaruan `README.md`.
 
 ### Detail Log Fase 6
@@ -218,3 +218,5 @@ Proyek ini dibangun menggunakan arsitektur **Modular MVC** dengan pemisahan entr
 - **Commit 27:** Penerapan skema 13 tabel PostgreSQL (`001_initial_schema.sql`) dan seeding data demo (4 user, 2 company, 15 skill, 5 vacancy) ke database cloud **Supabase (`applytrack-pws`)**.
 - **Commit 28:** Finalisasi `README.md` dengan panduan deployment Vercel, Environment Variables, dan skenario pengujian online Swagger UI & ApplyBot Web UI.
 - **Commit 29:** Deployment produksi ke Vercel (`https://0122-applytrack-pws.vercel.app`), penyimpanan file diagram ERD & Use Case (`docs/`), dan pembaruan URL live di `README.md`.
+- **Commit 30–31:** Penambahan dan penyempurnaan diagram ERD & Use Case beresolusi tinggi (`docs/erd-applytrack.png` dan `docs/usecase-applytrack.png`).
+- **Commit 32–33:** Penyempurnaan tampilan responsif Portal API (`/`) & ApplyBot Web UI (`/chat`) serta pembersihan konfigurasi `.gitignore` dan dokumentasi.

@@ -7,9 +7,6 @@ node_modules/
 .env.*.local
 !.env.example
 
-# Reference legacy repository (Clean-Room Porting - NEVER commit)
-_ref_old_backend/
-
 # Logs & runtime
 logs/
 *.log
@@ -21,9 +18,8 @@ yarn-error.log*
 coverage/
 .nyc_output/
 
-# Deployment & tooling
+# Deployment & IDE
 .vercel/
-.agent/
 .vscode/
 .idea/
 
